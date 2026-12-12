@@ -156,11 +156,12 @@ export default function AssistantShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
       <div className={`${s.main} ${chatStyles.canvas}`} data-chat={pathname === "/home"}>
-        <header className={s.toolbar}>
+        <header className={`${s.toolbar} ${chatStyles.toolbar}`}>
           <button className={s.menuButton} aria-label="Assistant navigation" aria-expanded={drawer} aria-controls="assistant-navigation" onClick={() => setDrawer(open => !open)}><Menu size={20} /></button>
-          <div className={s.tools}>
+          <div className={`${s.tools} ${chatStyles.actions}`}>
             <button className={s.iconButton} onClick={() => setPanel({ kind: "search" })} aria-label="Search meetings" title="Search meetings"><Search size={19} /></button>
             <ThemeSwitch className={s.iconButton} />
+            <span className={chatStyles.toolbarDivider} aria-hidden="true" />
             <button className={s.iconButton} onClick={() => setPanel({ kind: "notifications" })} aria-label="Notifications" title="Notifications"><Bell size={19} />{unread && <i />}</button>
             <details className={s.capture} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false; }}>
               <summary className={s.primary} aria-label="Capture"><Video size={17} /><span>Capture</span><ChevronDown size={13} /></summary>

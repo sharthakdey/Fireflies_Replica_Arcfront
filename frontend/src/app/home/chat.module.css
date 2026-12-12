@@ -73,11 +73,18 @@
 .scrollEnd { scroll-margin-bottom: 73px; }
 .followUp { position: sticky; bottom: 0; margin-top: auto; padding: 9px 0 11px; background: var(--app-bg); }
 .followUp > form { min-height: 58px; padding-inline: 14px; }
-.canvas[data-chat="true"] > header summary { min-height: 34px; font-size: 14px; font-weight: 500; }
+.canvas .toolbar { padding-inline: 14px; }
+.toolbar .actions { gap: 16px; }
+.toolbarDivider { flex: 0 0 1px; height: 22px; background: var(--app-line); }
+.toolbar .actions summary { width: 120px; min-height: 34px; padding-block: 4px; font-size: 14px; font-weight: 500; }
 .landing[data-home-view] form button[type="submit"], .followUp form button[type="submit"] { background: var(--chat-send); border-color: var(--chat-send); }
 @media (min-width: 1200px) { .thread { transform: translateX(-21px); } }
 @media (max-width: 740px) {
   .canvas[data-chat="true"] { font-size: 14px; }
+  .canvas .toolbar { padding-inline: 7px; }
+  .toolbar .actions { gap: 5px; }
+  .toolbarDivider { display: none; }
+  .toolbar .actions summary { width: auto; padding-inline: 8px; }
   .landing[data-home-view], .thread { width: calc(100% - 24px); }
   .landing[data-home-view] { padding-top: 36px; }
   .landing[data-home-view] > div { margin-top: 22px; gap: 8px; }
