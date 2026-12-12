@@ -68,7 +68,7 @@ export default function MeetingsPage() {
         <button className="ff-workspace"><span className="ff-workspace-avatar">S</span><span><strong>Sharthak&apos;s workspace</strong><small>Personal workspace</small></span><ChevronDown size={14} /></button>
 
         <nav className="ff-nav" aria-label="Workspace navigation">
-          <a className="ff-nav-item" href="/meetings"><Home size={16} />Home</a>
+          <a className="ff-nav-item ff-home-link" href="/home" aria-label="Home" title="Home"><Home size={16} /><span>Home</span></a>
           <a className="ff-nav-item active" href="/meetings"><Inbox size={16} />Meetings</a>
           <a className="ff-nav-item" href="/meetings"><Sparkles size={16} />AskFred</a>
           <a className="ff-nav-item" href="/meetings"><LayoutGrid size={16} />Analytics</a>

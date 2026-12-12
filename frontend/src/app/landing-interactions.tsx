@@ -21,7 +21,7 @@ export function LandingHeader() {
         <div className={s.links} id="landing-menu" data-open={menu}>
           {sections.map(([label, href]) => <a key={href} href={href} onClick={() => setMenu(false)}>{label}</a>)}
         </div>
-        <div className={s.navActions}><a href="#product">Explore demo</a><Link href="/meetings">Get started <ArrowRight size={15} /></Link></div>
+        <div className={s.navActions}><a href="#product">Explore demo</a><Link href="/home">Get started <ArrowRight size={15} /></Link></div>
         <button className={s.menuButton} aria-label={menu ? "Close menu" : "Open menu"} aria-expanded={menu} aria-controls="landing-menu" onClick={() => setMenu(!menu)}>
           {menu ? <X /> : <Menu />}
         </button>

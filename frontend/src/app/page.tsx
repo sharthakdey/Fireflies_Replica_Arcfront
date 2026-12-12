@@ -36,7 +36,7 @@ export default function Home() {
               </span>
             </h1>
             <div className={s.actions}>
-              <Link className={s.primary} href="/meetings">Open workspace <ArrowRight size={18} /></Link>
+              <Link className={s.primary} href="/home">Open workspace <ArrowRight size={18} /></Link>
               <a className={s.secondary} href="#product">Explore demo</a>
             </div>
             <div className={s.frame}>
@@ -64,7 +64,7 @@ export default function Home() {
           {questions.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}
         </section>
       </main>
-      <footer className={s.footer}><a href="#top" className={s.brand}><AudioLines /> Meetly</a><Link href="/meetings">Open workspace <ArrowRight size={16} /></Link></footer>
+      <footer className={s.footer}><a href="#top" className={s.brand}><AudioLines /> Meetly</a><Link href="/home">Open workspace <ArrowRight size={16} /></Link></footer>
     </div>
   );
 }

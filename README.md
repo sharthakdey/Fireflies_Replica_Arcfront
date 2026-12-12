@@ -32,11 +32,15 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:3000/` for the public landing page. Choose **Open workspace** to enter the meeting library at `/meetings`.
+Open `http://localhost:3000/` for the public landing page. Choose **Open workspace** to enter Home at `/home`. Choose **Meetings** from the workspace navigation to open the library at `/meetings`.
+
+## Home dashboard
+
+[Home dashboard reference analysis and implementation plan](docs/home-dashboard.md) covers the Fireflies guide, the HLD and LLD, and how to test this milestone.
 
 ## Landing page implementation plan
 
-**HLD — High-level design.** The public homepage introduces Pip, shows an illustrated meeting workflow and lets visitors explore a sample recap. Its primary action leads into the API-backed library. The homepage renders independently of the API so visitors can try the example while the backend starts.
+**HLD — High-level design.** The public homepage introduces Pip, shows an illustrated meeting workflow and lets visitors explore a sample recap. Its primary action leads to the workspace Home. The homepage renders independently of the API so visitors can try the example while the backend starts.
 
 **LLD — Low-level design.**
 
