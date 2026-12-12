@@ -32,7 +32,20 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:3000/meetings`.
+Open `http://localhost:3000/` for the public landing page. Choose **Open workspace** to enter the meeting library at `/meetings`.
+
+## Landing page implementation plan
+
+**HLD — High-level design.** The public homepage introduces Pip, shows an illustrated meeting workflow and lets visitors explore a sample recap. Its primary action leads into the API-backed library. The homepage renders independently of the API so visitors can try the example while the backend starts.
+
+**LLD — Low-level design.**
+
+1. Serve the landing page from the Next.js App Router at `frontend/src/app/page.tsx`. Keep the library at `/meetings`.
+2. Follow the public reference from its announcement and navigation through the night-sky hero, mascot portrait, rotating headline, paired buttons and wide illustration. Use original Meetly artwork stored in `frontend/public/landing/`. The 3D scene is a pre-rendered image.
+3. Keep announcement dismissal, mobile navigation and the sample recap selector in `landing-interactions.tsx`. The explicitly labelled example illustrates one conversation across three views. The FAQ uses native HTML disclosures.
+4. Scope the responsive layout to `landing.module.css`. Reduced-motion preferences keep the first headline word visible.
+
+**Review this milestone.** Open the homepage at desktop and phone widths. Try the two hero buttons, switch through all three sample views, expand a question and use the mobile menu. Run `npm run build` from `frontend/` to check the production bundle.
 
 The backend creates `backend/meetly.db` and seeds it on first startup. The database is the source of truth; the frontend only reads through REST APIs.
 
