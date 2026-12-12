@@ -38,6 +38,12 @@ Open `http://localhost:3000/` for the public landing page. Choose **Open workspa
 
 [Home dashboard reference analysis and implementation plan](docs/home-dashboard.md) covers the Fireflies guide, the HLD and LLD, and how to test this milestone.
 
+## Meetings library
+
+Open `/meetings` to switch between All Meetings, My Meetings, Uploads and Voice Agent Meetings. Choose **Capture → Add meeting** to save a completed meeting and summary. The [Meetings library plan](docs/meetings-library.md) documents the filters, preview panel, API and SQLite changes.
+
+For custom preview or deployment origins, set `NEXT_PUBLIC_API_URL` on the frontend and the comma-separated `MEETLY_ALLOWED_ORIGINS` on the API.
+
 ## Landing page implementation plan
 
 **HLD — High-level design.** The public homepage introduces Pip, shows an illustrated meeting workflow and lets visitors explore a sample recap. Its primary action leads to the workspace Home. The homepage renders independently of the API so visitors can try the example while the backend starts.
@@ -51,5 +57,5 @@ Open `http://localhost:3000/` for the public landing page. Choose **Open workspa
 
 **Review this milestone.** Open the homepage at desktop and phone widths. Try the two hero buttons, switch through all three sample views, expand a question and use the mobile menu. Run `npm run build` from `frontend/` to check the production bundle.
 
-The backend creates `backend/meetly.db` and seeds it on first startup. The database is the source of truth; the frontend only reads through REST APIs.
+The backend creates `backend/meetly.db` and seeds it on first startup. The database is the source of truth for meetings and participant records, which the frontend reads and writes through REST APIs.
 

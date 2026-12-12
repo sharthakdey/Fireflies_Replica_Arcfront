@@ -2,6 +2,7 @@ from datetime import datetime, timedelta
 
 from .database import Base, SessionLocal, engine
 from .models import Meeting, Participant
+from .notebook import DEMO_HOST, NotebookMetadata
 
 SEED_MEETINGS = [
     (
@@ -48,13 +49,18 @@ def seed() -> None:
             for name in names:
                 people.setdefault(name, Participant(name=name))
                 participants.append(people[name])
-            db.add(Meeting(
+            meeting = Meeting(
                 title=title,
                 meeting_date=now - timedelta(days=index),
                 duration_seconds=duration_minutes * 60,
                 summary=summary,
                 participants=participants,
-            ))
+            )
+            host, source, visibility = {
+                2: ("Maya Chen", "upload", "workspace"),
+                5: (DEMO_HOST, "voice_agent", "private"),
+            }.get(index, (DEMO_HOST, "sample", "private"))
+            db.add(NotebookMetadata(meeting=meeting, host_name=host, source=source, visibility=visibility))
         db.commit()
 
 if __name__ == "__main__":

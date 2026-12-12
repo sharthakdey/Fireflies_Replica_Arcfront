@@ -14,7 +14,7 @@ The guide covers the Welcome dashboard seen after sign-in. It documents an onboa
 | Global Search and Ask Pip | Search finds titles, people and saved summaries. Ask Pip looks up saved notes and opens previews of the source meetings. Use Ctrl/Cmd + K for search and Ctrl/Cmd + J for Ask Pip. |
 | Meeting Settings | Visitors can save demo preferences for auto-join, recap emails, privacy and transcript language in their browser. These settings describe the intended capture workflow. |
 | Account, notifications and invites | The profile menu links to workspace settings and the landing page. Notifications show available meeting recaps. Invite copies a preview link and shows the collaboration status. |
-| Capture | The menu exposes transcript import, calendar scheduling, live capture and recording entry points. Those services appear as preview states in this milestone. |
+| Capture | Add meeting opens the library form for saving a completed meeting. Transcript import, calendar scheduling, live capture and recording open preview states. |
 | Left navigation | Home and Meetings are separate destinations. Ask Pip, Tasks, AI Skills, activity, integrations and settings can be reached from the Home workspace navigation. Email and Slack assistants and voice agents show their setup status. |
 
 ## HLD — High-level design

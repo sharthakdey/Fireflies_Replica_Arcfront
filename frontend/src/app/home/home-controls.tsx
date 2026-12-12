@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import {
   AudioLines, Bell, Bot, CalendarDays, ChartNoAxesColumn, ChevronDown, House, ListTodo,
-  Mic, Plug, Search, Settings2, Sparkles, Upload, UserRoundPlus, Video,
+  Mic, Plug, Plus, Search, Settings2, Sparkles, Upload, UserRoundPlus, Video,
 } from "lucide-react";
 import type { Activity, Panel } from "./home-data";
 import styles from "./home.module.css";
@@ -93,6 +93,7 @@ export function HomeToolbar({ open, showActivity, hasUpdates }: Controls & { has
           <Bell size={19} />{hasUpdates && <i aria-hidden="true" />}
         </button>
         <Popover label="Capture" trigger={<><Video size={17} /><span>Capture</span><ChevronDown size={14} /></>}>
+          <Link href="/meetings?add=1"><Plus size={16} /> Add meeting</Link>
           <button onClick={() => open(previews.transcript)}><Upload size={16} /> Import transcript</button>
           <button onClick={() => showActivity("Upcoming")}><CalendarDays size={16} /> Schedule meeting</button>
           <button onClick={() => open(previews.live)}><Video size={16} /> Add to live meeting</button>

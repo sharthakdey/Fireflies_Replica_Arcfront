@@ -25,7 +25,7 @@ export function meetingStamp(value: string) {
   return `${meetingDate.format(date)} · ${meetingTime.format(date)}`;
 }
 
-export function findMeetings(meetings: Meeting[], query: string) {
+export function findMeetings<T extends Meeting>(meetings: T[], query: string) {
   const words = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
   return meetings.filter(({ title, summary, participants }) => {
     const searchable = [title, summary, ...participants.map(person => person.name)].join(" ").toLowerCase();
@@ -33,7 +33,7 @@ export function findMeetings(meetings: Meeting[], query: string) {
   });
 }
 
-export function askMeetings(meetings: Meeting[], question: string) {
+export function askMeetings<T extends Meeting>(meetings: T[], question: string) {
   const filler = /\b(about|are|at|can|decide|decided|did|discuss|discussed|do|for|from|happen|happened|highlights?|in|is|latest|me|meetings?|of|on|please|recap|said|say|show|summarize|summaries|summary|tell|the|this|to|was|we|were|what|when|which|who|with)\b/g;
   const keywords = question.toLowerCase().replace(filler, " ").replace(/[?!.,:;]+/g, " ").trim();
   return (keywords ? findMeetings(meetings, keywords) : meetings).filter(meeting => meeting.summary.trim()).slice(0, 3);
