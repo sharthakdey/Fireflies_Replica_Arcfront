@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import Link from "next/link";
-import { ChevronRight, Clock3, Link2, Search, X } from "lucide-react";
-import { findMeetings, meetingStamp } from "./home-data";
+import { ChevronRight, Clock3, Link2, X } from "lucide-react";
+import { findMeetings, meetingDay, meetingStamp } from "./home-data";
 import type { Meeting, Panel } from "./home-data";
 import styles from "./home.module.css";
+import searchStyles from "./search.module.css";
 import { BrandMarks } from "./chat-brands";
 import type { Brand } from "./chat-brands";
 
@@ -17,25 +18,35 @@ const connectorMarks: Record<string, Brand[]> = {
   Connectors: ["Gmail", "Slack", "Google Sheets", "Asana", "Zoom"],
 };
 
-export function WorkspaceDialog({ title, close, children }: { title: string; close?: () => void; children: ReactNode }) {
+type ModalProps = { title: string; close?: () => void; children: ReactNode };
+
+function Modal({ title, close, children, className }: ModalProps & { className: string }) {
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();
     return () => dialog?.close();
   }, []);
   return (
-    <dialog ref={ref} className={styles.dialog} aria-labelledby="home-dialog-title"
+    <dialog ref={ref} className={className} aria-label={title}
       onCancel={event => { event.preventDefault(); close?.(); }}
       onClick={event => { if (event.target === event.currentTarget) close?.(); }}>
+      {children}
+    </dialog>
+  );
+}
+
+export function WorkspaceDialog({ title, close, children }: ModalProps) {
+  return (
+    <Modal title={title} close={close} className={styles.dialog}>
       <div className={styles.dialogContent}>
         <header className={styles.dialogHeader}>
-          <h2 id="home-dialog-title">{title}</h2>
+          <h2>{title}</h2>
           <button className={styles.iconButton} onClick={close} disabled={!close} aria-label="Close dialog"><X size={20} /></button>
         </header>
         {children}
       </div>
-    </dialog>
+    </Modal>
   );
 }
 
@@ -48,17 +59,33 @@ function Results({ meetings, pick }: { meetings: Meeting[]; pick: (meeting: Meet
   ))}</div>;
 }
 
-function SearchPane({ meetings, pick }: { meetings: Meeting[]; pick: (meeting: Meeting) => void }) {
+function MeetingSearch({ meetings, pick, close }: {
+  meetings: Meeting[]; pick: (meeting: Meeting) => void; close: () => void;
+}) {
   const [query, setQuery] = useState("");
-  const matches = findMeetings(meetings, query).slice(0, 6);
+  const searching = Boolean(query.trim());
+  const matches = searching ? findMeetings(meetings, query).slice(0, 6) : meetings.slice(0, 1);
+  const status = searching
+    ? matches.length ? "Matching meetings" : "No meetings match your search."
+    : matches.length ? "Recent Meeting" : "Your library is empty.";
   return (
-    <>
-      <label className={styles.dialogInput}>
-        <Search size={18} /><input autoFocus value={query} onChange={event => setQuery(event.target.value)} placeholder="Search by title, keyword or participant" aria-label="Search by title, keyword or participant" />
-      </label>
-      <p className={styles.hint} role="status">{query.trim() ? matches.length ? "Matching meetings" : "No meetings match your search." : meetings.length ? "Recent meetings" : "Your library is empty."}</p>
-      <Results meetings={matches} pick={pick} />
-    </>
+    <Modal title="Search meetings" close={close} className={searchStyles.dialog}>
+      <header className={searchStyles.header}>
+        <input type="search" value={query} onChange={event => setQuery(event.target.value)}
+          placeholder="Search by title or keyword.." aria-label="Search by title or keyword" />
+        <button className={styles.iconButton} onClick={close} aria-label="Close search"><X size={19} /></button>
+      </header>
+      <div className={searchStyles.results}>
+        <p role="status">{status}</p>
+        {matches.map(meeting => (
+          <button className={searchStyles.result} key={meeting.id} onClick={() => pick(meeting)}>
+            <span aria-hidden="true">{(meeting.host_name?.trim() || meeting.title).charAt(0).toUpperCase()}</span>
+            <strong>{meeting.title}</strong>
+            <time dateTime={meeting.meeting_date}>{meetingDay(meeting.meeting_date)}</time>
+          </button>
+        ))}
+      </div>
+    </Modal>
   );
 }
 
@@ -144,9 +171,7 @@ export function HomeDialogs({ panel, meetings, unread, open, close, markRead, no
       </>;
       break;
     case "search":
-      title = "Search meetings";
-      content = <SearchPane meetings={meetings} pick={pick} />;
-      break;
+      return <MeetingSearch meetings={meetings} pick={pick} close={close} />;
     case "notifications":
       title = "Notifications";
       content = <>

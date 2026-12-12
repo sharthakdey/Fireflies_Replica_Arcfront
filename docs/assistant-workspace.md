@@ -30,4 +30,6 @@ Home uses a 25 px desktop heading at weight 500, 15 px text in the composer and 
 
 The assistant toolbar uses a 14 px desktop edge inset, a 120 × 34 px Capture control and a divider before Notifications. The compact layout reduces the gaps and hides the divider on phones.
 
+The toolbar search opens a top-aligned modal in both themes. It starts with the latest meeting and uses the existing title, summary and participant matching when you type. The modal uses a 676 px maximum width and 12 px minimum side gutters. Clicking a result opens the existing recap preview.
+
 Connector marks use the Google Sheets asset published by Google and the Ashby and Asana assets from the public Fireflies integrations catalog. The circular Zoom camera uses [Streamline's Zoom mark](https://plainicons.com/icons/streamline-logos/zoom-logo-2-solid) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with a blue fill and white camera.

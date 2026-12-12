@@ -18,9 +18,12 @@ export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000
 const meetingDate = new Intl.DateTimeFormat("en", { month: "short", day: "numeric" });
 const meetingTime = new Intl.DateTimeFormat("en", { hour: "numeric", minute: "2-digit" });
 
+export function meetingDay(value: string) {
+  return meetingDate.format(new Date(value));
+}
+
 export function meetingStamp(value: string) {
-  const date = new Date(value);
-  return `${meetingDate.format(date)} · ${meetingTime.format(date)}`;
+  return `${meetingDay(value)} · ${meetingTime.format(new Date(value))}`;
 }
 
 export function findMeetings<T extends Meeting>(meetings: T[], query: string) {

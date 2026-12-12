@@ -1,0 +1,75 @@
+.dialog {
+  --search-line: #e5e7ee;
+  --search-row: #f3f4f6;
+  --search-muted: #666e80;
+  position: fixed;
+  inset: 60px 0 auto;
+  width: min(676px, calc(100% - 24px));
+  max-height: calc(100dvh - 72px);
+  margin: 0 auto;
+  padding: 0;
+  border: 1px solid var(--search-line);
+  border-radius: 13px;
+  background: #fff;
+  color: var(--app-ink);
+  font: 400 14px/20px "Meetly Sidebar Inter", Inter, sans-serif;
+}
+
+:global(html[data-workspace-theme="dark"]) .dialog {
+  --search-line: #2b2b2b;
+  --search-row: #272727;
+  --search-muted: #a6a6a8;
+  background: #1e1e1e;
+  color: #f4f4f4;
+}
+
+.dialog::backdrop { background: rgb(0 0 0 / 42%); }
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 61px;
+  padding: 0 11px 0 24px;
+  border-bottom: 1px solid var(--search-line);
+}
+
+.dialog .header input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+}
+
+.dialog .header input::placeholder { color: var(--search-muted); opacity: 1; }
+.dialog .header input::-webkit-search-cancel-button { display: none; }
+.dialog .header button { flex-shrink: 0; color: var(--search-muted); }
+.results { padding: 18px 11px 9px; }
+.results > p { margin: 0 11px 10px; color: var(--search-muted); font-size: 13px; }
+
+.result {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  min-height: 46px;
+  padding: 7px 13px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--search-row);
+  text-align: left;
+}
+
+.result + .result { margin-top: 5px; }
+.result:hover { background: color-mix(in srgb, var(--search-row), currentColor 7%); }
+.result strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.result time { color: var(--search-muted); font-size: 13px; white-space: nowrap; }
+.result > span { display: grid; place-items: center; height: 22px; border-radius: 5px; background: #a33eb3; color: white; font-size: 12px; }
+
+@media (max-width: 480px) {
+  .header { padding-left: 16px; }
+  .result { gap: 8px; padding-inline: 8px; }
+}
