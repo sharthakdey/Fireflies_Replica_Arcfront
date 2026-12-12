@@ -18,12 +18,14 @@ Task Manager stores personal tasks and meeting-linked action items through FastA
 
 ## Sidebar visual reference
 
-The Home shell uses the supplied 14 px Inter text, 20 px line height and `rgb(19, 19, 20)` dark sidebar background. The rail groups account and workspace tools, and the secondary sidebar holds assistant routes, chat history, feedback and connectors. Feedback is stored only in the browser.
+The Home shell uses the supplied 14 px Inter text and 20 px line height. The later side-by-side screenshot provided a matte dark sidebar sample of `#0e0e0e`. The rail groups account and workspace tools, and the secondary sidebar holds assistant routes, chat history, feedback and connectors. Feedback is stored only in the browser.
 
 Inter is served locally under the bundled SIL Open Font License. The Gmail icon comes from Google's published asset and the Slack mark from Slack's CDN. The remaining outline controls use the existing Lucide icon set with sidebar sizing and stroke settings.
 
 ## Chat layout
 
 The initial Home view centers a 698 px composer and the integration cards within the area beside the sidebar. Sending the first message switches to a 784 px conversation with right-aligned questions, plain-text replies, response actions and a sticky follow-up box. Phone widths use fluid gutters. Follow-ups append to the same browser-local chat. Existing one-question chats continue to load.
+
+Home uses a 25 px desktop heading at weight 500, 15 px text in the composer and conversation, and 14 px card titles at weight 500.
 
 Connector marks use the Google Sheets asset published by Google and the Ashby and Asana assets from the public Fireflies integrations catalog. The circular Zoom camera uses [Streamline's Zoom mark](https://plainicons.com/icons/streamline-logos/zoom-logo-2-solid) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with a blue fill and white camera.

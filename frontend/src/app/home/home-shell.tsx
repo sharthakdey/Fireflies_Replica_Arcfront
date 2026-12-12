@@ -108,7 +108,7 @@ export default function AssistantShell({ children }: { children: ReactNode }) {
     if (value !== "dismissed") setNotice("Thanks for your feedback.");
   }
   return <Context.Provider value={value}>
-    <div className={s.workspace}>
+    <div className={`${s.workspace} ${chatStyles.workspace}`} data-assistant-shell>
       <aside className={s.rail} aria-label="Workspace navigation">
         <button className={s.brand} onClick={settings} aria-label="Sharthak’s profile" title="Sharthak’s profile">S</button>
         <nav className={s.railGroup} aria-label="Workspace">

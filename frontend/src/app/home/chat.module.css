@@ -1,9 +1,15 @@
+:global(html[data-workspace-theme="dark"]) .workspace[data-assistant-shell] {
+  --sidebar-bg: #0e0e0e;
+  --sidebar-line: #191919;
+  --sidebar-active: #292929;
+  --sidebar-card: #1e1e1e;
+}
 .canvas[data-chat="true"] {
   --chat-raised: #fff;
   --chat-border: #e5e7ee;
   --chat-bubble: #eff0f4;
   --chat-send: #5944c4;
-  font: 400 16px/1.45 "Meetly Sidebar Inter", Inter, sans-serif;
+  font: 400 15px/22px "Meetly Sidebar Inter", Inter, sans-serif;
 }
 :global(html[data-workspace-theme="dark"]) .canvas[data-chat="true"] {
   --app-bg: #141414;
@@ -18,9 +24,9 @@
   padding: clamp(50px, 16vh, 120px) 0 32px;
 }
 .landing[data-home-view] > h1 {
-  font-size: clamp(22px, 3.3vw, 26px);
+  font-size: clamp(21px, 3.1vw, 25px);
   letter-spacing: -.027em;
-  font-weight: 550;
+  font-weight: 500;
   margin-bottom: clamp(32px, 7.5vh, 56px);
 }
 .landing > form, .followUp > form { background: var(--chat-raised); border-color: var(--chat-border); }
@@ -29,10 +35,10 @@
 .landing[data-home-view] > form textarea { resize: none; }
 .landing[data-home-view] > div { margin-top: 35px; gap: 13px; }
 .landing[data-home-view] > div > :is(a, button) {
-  min-height: 128px; padding: 17px;
-  border-color: var(--chat-border); font-size: 14px; font-weight: 500;
+  min-height: 126px; padding: 16px 17px;
+  border-color: var(--chat-border); font-size: 14px; font-weight: 400; line-height: 20px;
 }
-.landing[data-home-view] > div strong { font-weight: 550; }
+.landing[data-home-view] > div strong { font-weight: 500; }
 .landing[data-home-view] > div small { font-size: 13px; line-height: 18px; font-weight: 400; }
 .landing[data-home-view] > div > a > svg {
   width: 17px; height: 17px; padding: 8px; border: 1px solid var(--chat-border);
@@ -41,7 +47,8 @@
 .landing[data-home-view] > section h2 { font-size: 14px; font-weight: 500; color: var(--app-muted); }
 .landing[data-home-view] > section button { min-height: 69px; background: var(--app-bg); border-color: var(--chat-border); }
 .landing[data-home-view] > section button:hover { background: var(--chat-raised); }
-.landing[data-home-view] > section button strong { font-weight: 550; }
+.landing[data-home-view] > section button strong { font-size: 14px; font-weight: 500; }
+.landing[data-home-view] > section button small { font-size: 13px; }
 .landing[data-home-view] > section button > span:first-child { background: #a43fba; color: #fff; }
 .marks { display: inline-flex; align-items: center; min-width: 0; }
 .marks > span {
@@ -66,6 +73,7 @@
 .scrollEnd { scroll-margin-bottom: 73px; }
 .followUp { position: sticky; bottom: 0; margin-top: auto; padding: 9px 0 11px; background: var(--app-bg); }
 .followUp > form { min-height: 58px; padding-inline: 14px; }
+.canvas[data-chat="true"] > header summary { min-height: 34px; font-size: 14px; font-weight: 500; }
 .landing[data-home-view] form button[type="submit"], .followUp form button[type="submit"] { background: var(--chat-send); border-color: var(--chat-send); }
 @media (min-width: 1200px) { .thread { transform: translateX(-21px); } }
 @media (max-width: 740px) {
