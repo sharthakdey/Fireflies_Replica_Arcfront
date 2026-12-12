@@ -1,0 +1,79 @@
+.canvas[data-chat="true"] {
+  --chat-raised: #fff;
+  --chat-border: #e5e7ee;
+  --chat-bubble: #eff0f4;
+  --chat-send: #5944c4;
+  font: 400 16px/1.45 "Meetly Sidebar Inter", Inter, sans-serif;
+}
+:global(html[data-workspace-theme="dark"]) .canvas[data-chat="true"] {
+  --app-bg: #141414;
+  --chat-raised: #191919;
+  --chat-border: #292929;
+  --chat-bubble: #282829;
+  --chat-send: #4a3ca3;
+  background: var(--app-bg);
+}
+.landing[data-home-view] {
+  width: min(calc(100% - 40px), 698px);
+  padding: clamp(50px, 16vh, 120px) 0 32px;
+}
+.landing[data-home-view] > h1 {
+  font-size: clamp(22px, 3.3vw, 26px);
+  letter-spacing: -.027em;
+  font-weight: 550;
+  margin-bottom: clamp(32px, 7.5vh, 56px);
+}
+.landing > form, .followUp > form { background: var(--chat-raised); border-color: var(--chat-border); }
+.landing[data-home-view] > form { min-height: 123px; padding: 13px 13px 11px 17px; border-color: var(--chat-border); border-radius: 13px; }
+.landing[data-home-view] > form:focus-within { border-color: var(--app-focus); }
+.landing[data-home-view] > form textarea { resize: none; }
+.landing[data-home-view] > div { margin-top: 35px; gap: 13px; }
+.landing[data-home-view] > div > :is(a, button) {
+  min-height: 128px; padding: 17px;
+  border-color: var(--chat-border); font-size: 14px; font-weight: 500;
+}
+.landing[data-home-view] > div strong { font-weight: 550; }
+.landing[data-home-view] > div small { font-size: 13px; line-height: 18px; font-weight: 400; }
+.landing[data-home-view] > div > a > svg {
+  width: 17px; height: 17px; padding: 8px; border: 1px solid var(--chat-border);
+  background: var(--chat-raised); margin-bottom: 14px;
+}
+.landing[data-home-view] > section h2 { font-size: 14px; font-weight: 500; color: var(--app-muted); }
+.landing[data-home-view] > section button { min-height: 69px; background: var(--app-bg); border-color: var(--chat-border); }
+.landing[data-home-view] > section button:hover { background: var(--chat-raised); }
+.landing[data-home-view] > section button strong { font-weight: 550; }
+.landing[data-home-view] > section button > span:first-child { background: #a43fba; color: #fff; }
+.marks { display: inline-flex; align-items: center; min-width: 0; }
+.marks > span {
+  display: grid; place-items: center; width: 35px; height: 35px; flex: 0 0 35px;
+  background: var(--chat-raised, var(--app-raised)); border: 1px solid var(--chat-border, var(--app-line)); border-radius: 7px;
+}
+.marks > span + span { margin-left: -8px; }
+.marks img { object-fit: contain; }
+.landing .marks { margin-bottom: 14px; }
+.thread {
+  display: flex; flex-direction: column; min-height: 100%;
+  width: min(calc(100% - 40px), 784px); margin: 0 auto; padding-top: 42px;
+}
+.messages { display: grid; gap: 29px; padding-bottom: 10px; }
+.turn { display: flex; flex-direction: column; gap: 36px; min-width: 0; overflow-wrap: anywhere; }
+.turn .prompt { align-self: flex-end; max-width: min(85%, 580px); padding: 10px 14px; background: var(--chat-bubble); border-radius: 14px 14px 2px 14px; white-space: pre-wrap; }
+.reply { display: grid; gap: 13px; }
+.replyActions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.replyActions button { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px; color: var(--app-muted); background: transparent; }
+.replyActions button:hover, .replyActions button[aria-pressed="true"] { background: var(--chat-bubble); color: var(--app-accent); }
+.replyActions small { font-size: 12px; color: var(--app-muted); }
+.scrollEnd { scroll-margin-bottom: 73px; }
+.followUp { position: sticky; bottom: 0; margin-top: auto; padding: 9px 0 11px; background: var(--app-bg); }
+.followUp > form { min-height: 58px; padding-inline: 14px; }
+.landing[data-home-view] form button[type="submit"], .followUp form button[type="submit"] { background: var(--chat-send); border-color: var(--chat-send); }
+@media (min-width: 1200px) { .thread { transform: translateX(-21px); } }
+@media (max-width: 740px) {
+  .canvas[data-chat="true"] { font-size: 14px; }
+  .landing[data-home-view], .thread { width: calc(100% - 24px); }
+  .landing[data-home-view] { padding-top: 36px; }
+  .landing[data-home-view] > div { margin-top: 22px; gap: 8px; }
+  .landing[data-home-view] > div > :is(a, button) { padding: 9px; min-height: 109px; }
+  .thread { padding-top: 20px; }
+  .turn { gap: 21px; }
+}

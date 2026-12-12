@@ -5,6 +5,17 @@ import { ChevronRight, Clock3, Link2, Search, X } from "lucide-react";
 import { findMeetings, meetingStamp } from "./home-data";
 import type { Meeting, Panel } from "./home-data";
 import styles from "./home.module.css";
+import { BrandMarks } from "./chat-brands";
+import type { Brand } from "./chat-brands";
+
+const connectorMarks: Record<string, Brand[]> = {
+  Gmail: ["Gmail"],
+  "Email Assistant": ["Gmail"],
+  "Slack Assistant": ["Slack"],
+  "Connect your tools": ["Ashby", "Google Sheets", "Asana"],
+  Zoom: ["Zoom"],
+  Connectors: ["Gmail", "Slack", "Google Sheets", "Asana", "Zoom"],
+};
 
 export function WorkspaceDialog({ title, close, children }: { title: string; close?: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -160,7 +171,7 @@ export function HomeDialogs({ panel, meetings, unread, open, close, markRead, no
     }
     case "preview":
       title = panel.title;
-      content = <><p>{panel.description}</p>{libraryLink}</>;
+      content = <>{connectorMarks[title] && <BrandMarks names={connectorMarks[title]} />}<p>{panel.description}</p>{libraryLink}</>;
       break;
   }
   return <WorkspaceDialog key={panel.kind} title={title} close={close}>{content}</WorkspaceDialog>;

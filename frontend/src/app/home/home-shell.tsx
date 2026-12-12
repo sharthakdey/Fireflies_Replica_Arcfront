@@ -10,8 +10,10 @@ import { API_URL } from "./home-data";
 import type { Meeting, Panel } from "./home-data";
 import { HomeDialogs } from "./home-dialogs";
 import s from "./home.module.css";
+import chatStyles from "./chat.module.css";
 
-type Chat = { id: string; question: string };
+type Chat = { id: string; question: string; followUps?: string[] };
+const greeting = /^(hi|hey|hello|good (morning|afternoon|evening))[!.\s]*$/i;
 type Workspace = {
   meetings: Meeting[]; state: "loading" | "ready" | "error"; reload: () => void;
   pick: (meeting: Meeting) => void; connector: (title: string) => void;
@@ -84,8 +86,11 @@ export default function AssistantShell({ children }: { children: ReactNode }) {
   }, [notice]);
 
   function ask(question: string) {
-    const chat = { id: crypto.randomUUID(), question };
-    const next = [chat, ...history].slice(0, 24);
+    const current = history.find(row => row.id === active);
+    const chat = current
+      ? { ...current, followUps: [...(current.followUps ?? []), question] }
+      : { id: crypto.randomUUID(), question };
+    const next = [chat, ...history.filter(row => row.id !== chat.id)].slice(0, 24);
     setHistory(next);
     setActive(chat.id);
     try { localStorage.setItem("meetly-chats", JSON.stringify(next)); } catch {}
@@ -139,7 +144,7 @@ export default function AssistantShell({ children }: { children: ReactNode }) {
           <header><h2>Chats</h2><button className={s.iconButton} aria-label="Search chats" onClick={() => setSearchChats(open => !open)}>{searchChats ? <X size={16} /> : <Search size={16} />}</button></header>
           {searchChats && <input className={s.chatSearch} aria-label="Filter chat history" placeholder="Search chats" value={query} onChange={event => setQuery(event.target.value)} />}
           {history.filter(row => row.question.toLowerCase().includes(searchChats ? query.toLowerCase() : "")).map(row =>
-            <Link key={row.id} href="/home" title={row.question} aria-current={active === row.id && pathname === "/home" ? "true" : undefined} onClick={() => { setActive(row.id); setDrawer(false); }}>{row.question}</Link>)}
+            <Link key={row.id} href="/home" title={row.question} aria-current={active === row.id && pathname === "/home" ? "true" : undefined} onClick={() => { setActive(row.id); setDrawer(false); }}>{greeting.test(row.question) ? "Friendly greeting" : row.question}</Link>)}
           {!history.length && <p>Saved questions appear here.</p>}
         </section>
         <div className={s.sidebarFooter}>
@@ -150,7 +155,7 @@ export default function AssistantShell({ children }: { children: ReactNode }) {
           <button className={s.connect} onClick={() => { setDrawer(false); connector("Connectors"); }}><Layers size={17} />Connectors</button>
         </div>
       </aside>
-      <div className={s.main}>
+      <div className={`${s.main} ${chatStyles.canvas}`} data-chat={pathname === "/home"}>
         <header className={s.toolbar}>
           <button className={s.menuButton} aria-label="Assistant navigation" aria-expanded={drawer} aria-controls="assistant-navigation" onClick={() => setDrawer(open => !open)}><Menu size={20} /></button>
           <div className={s.tools}>
@@ -170,3 +175,5 @@ export default function AssistantShell({ children }: { children: ReactNode }) {
     </div>
   </Context.Provider>;
 }
+
+export { greeting };

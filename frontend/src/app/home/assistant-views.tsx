@@ -1,19 +1,21 @@
 "use client";
 
-import { ArrowRight, ArrowUp, CalendarCheck, CalendarDays, CalendarPlus, ChevronRight, FileText, Layers, Mail, MessageSquare, Plus, Rss, Video } from "lucide-react";
+import { ArrowRight, ArrowUp, CalendarCheck, CalendarDays, CalendarPlus, ChevronRight, Copy, FileText, Layers, Plus, Rss, Share, ThumbsDown, ThumbsUp, Video } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { API_URL, askMeetings, meetingStamp } from "./home-data";
 import type { Meeting } from "./home-data";
 import { WorkspaceDialog } from "./home-dialogs";
-import { useWorkspace } from "./home-shell";
+import { greeting, useWorkspace } from "./home-shell";
 import { localDate } from "../meetings/notebook-data";
+import { BrandMarks } from "./chat-brands";
+import chatStyles from "./chat.module.css";
 import s from "./home.module.css";
 
-export function Composer({ label, submit, large = false, tools }: { label: string; submit: (text: string) => void; large?: boolean; tools?: ReactNode }) {
+export function Composer({ label, submit, large = false, tools, id }: { label: string; submit: (text: string) => void; large?: boolean; tools?: ReactNode; id?: string }) {
   const [draft, setDraft] = useState("");
   function send() {
     if (!draft.trim()) return;
@@ -21,10 +23,10 @@ export function Composer({ label, submit, large = false, tools }: { label: strin
     setDraft("");
   }
   return <form className={s.composer} data-large={large} onSubmit={event => { event.preventDefault(); send(); }}>
-    {large ? <textarea id="home-ask-input" rows={2} maxLength={1000} value={draft} onChange={event => setDraft(event.target.value)} aria-label={label} placeholder={label}
+    {large ? <textarea id={id} rows={2} maxLength={1000} value={draft} onChange={event => setDraft(event.target.value)} aria-label={label} placeholder={label}
       onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); send(); } }} />
-      : <input maxLength={1000} value={draft} onChange={event => setDraft(event.target.value)} aria-label={label} placeholder={label} />}
-    <div className={s.composerActions}>{tools}<button className={s.primary} disabled={!draft.trim()} aria-label="Send question"><ArrowUp size={19} /></button></div>
+      : <input id={id} maxLength={1000} value={draft} onChange={event => setDraft(event.target.value)} aria-label={label} placeholder={label} />}
+    <div className={s.composerActions}>{tools}<button type="submit" className={s.primary} disabled={!draft.trim()} aria-label="Send question"><ArrowUp size={19} /></button></div>
   </form>;
 }
 
@@ -39,7 +41,7 @@ export function Empty({ icon: Icon, title, description, children }: { icon: Luci
 function Feed({ meetings, summaries = false }: { meetings: Meeting[]; summaries?: boolean }) {
   const { pick } = useWorkspace();
   return <div className={s.feed}>{meetings.map(meeting => <button className={s.meeting} key={meeting.id} onClick={() => pick(meeting)}>
-    <span className={s.meetingIcon}>{summaries ? <FileText size={17} /> : meeting.title[0].toUpperCase()}</span>
+    <span className={s.meetingIcon}>{summaries ? <FileText size={17} /> : (meeting.host_name?.trim() || meeting.title).charAt(0).toUpperCase()}</span>
     <span><strong>{meeting.title}</strong><small>{meetingStamp(meeting.meeting_date)}</small>{summaries && <p>{meeting.summary}</p>}</span><ChevronRight size={16} />
   </button>)}</div>;
 }
@@ -63,27 +65,78 @@ function MeetingStatus() {
 export function ChatHome() {
   const { meetings, state, chat, ask, connector } = useWorkspace();
   const recent = meetings.filter(meeting => new Date(meeting.meeting_date).getTime() <= Date.now());
-  const label = "Ask about a meeting, decision, or follow-up";
-  return <div className={s.chatHome}>
-    <h1>How can I help with your meetings?</h1>
-    {chat && <Answers question={chat.question} meetings={recent} />}
-    <Composer label={label} submit={ask} large tools={<>
+  const count = chat?.followUps?.length ?? 0;
+  const latest = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (count) latest.current?.scrollIntoView({ block: "nearest" });
+  }, [chat?.id, count]);
+  if (chat) return <div className={chatStyles.thread} aria-label="Conversation">
+    <div className={chatStyles.messages} aria-live="polite">
+      {[chat.question, ...(chat.followUps ?? [])].map((question, index, turns) => {
+        const isGreeting = greeting.test(question);
+        const found = isGreeting ? [] : askMeetings(recent, question);
+        const previous = turns[index - 1];
+        const results = !isGreeting && !found.length && previous && /^(and|what else|anything else|tell me more)\b/i.test(question) && !greeting.test(previous)
+          ? askMeetings(recent, previous) : found;
+        const text = isGreeting ? "Hey! How can I help?" : results.length ? "Here’s what I found in your meeting notes." : "I couldn’t find that in your meeting notes. Try a meeting title, topic, or participant.";
+        return <ChatReply key={`${chat.id}-${index}`} question={question} text={text} meetings={results} />;
+      })}
+      <div ref={latest} className={chatStyles.scrollEnd} />
+    </div>
+    <div className={chatStyles.followUp}><Composer key={chat.id} id="home-ask-input" label="Ask a follow-up question or anything…" submit={ask} /></div>
+  </div>;
+  const today = localDate(new Date());
+  const todayMeetings = recent.filter(meeting => localDate(new Date(meeting.meeting_date)) === today);
+  return <div className={`${s.chatHome} ${chatStyles.landing}`} data-home-view="new">
+    <h1>How can I help you today?</h1>
+    <Composer id="home-ask-input" label="Ask, find, or tell me what to do next" submit={ask} large tools={<>
       <Link href="/meetings?add=1" className={s.iconButton} title="Add meeting" aria-label="Add meeting"><Plus size={21} /></Link>
       <button type="button" className={s.iconButton} onClick={() => connector("Connectors")} title="Connectors" aria-label="Open connectors"><Layers size={19} /></button>
     </>} />
-    {!chat && <>
       <div className={s.tiles}>
-        <button onClick={() => connector("Email Assistant")}><Mail size={20} /><strong>Email Assistant</strong><small>Connect your inbox</small></button>
-        <button onClick={() => connector("Connect your tools")}><Layers size={20} /><strong>Connect your tools</strong><small>Explore integrations</small></button>
-        <Link href="/home/meeting-prep"><CalendarCheck size={20} /><strong>Meeting Prep</strong><small>Get ready for a call</small></Link>
+        <button onClick={() => connector("Gmail")}><BrandMarks names={["Gmail"]} /><strong>Connect Gmail</strong><small>Sort &amp; draft replies</small></button>
+        <button onClick={() => connector("Connect your tools")}><BrandMarks names={["Ashby", "Google Sheets", "Asana"]} /><strong>Connect your tools</strong><small>Stay on top of hiring</small></button>
+        <button onClick={() => connector("Zoom")}><BrandMarks names={["Zoom"]} /><strong>Connect Zoom</strong><small>Capture every call</small></button>
         <Link href="/meetings"><Video size={20} /><strong>Recent meetings</strong><small>{recent.length} {recent.length === 1 ? "meeting" : "meetings"}</small></Link>
       </div>
-      <section className={s.recent}><header><h2>Recent meetings</h2><Link href="/meetings">Browse all <ArrowRight size={14} /></Link></header>
+      <section className={s.recent}><header><h2>{todayMeetings.length ? "Today" : "Recent meetings"}</h2><Link href="/meetings">Browse all <ArrowRight size={14} /></Link></header>
         <MeetingStatus />
-        {state === "ready" && (recent.length ? <Feed meetings={recent.slice(0, 3)} /> : <p className={s.hint}>Saved meetings will appear here.</p>)}
+        {state === "ready" && (recent.length ? <Feed meetings={(todayMeetings.length ? todayMeetings : recent).slice(0, 3)} /> : <p className={s.hint}>Saved meetings will appear here.</p>)}
       </section>
-    </>}
   </div>;
+}
+
+function ChatReply({ question, text, meetings }: { question: string; text: string; meetings: Meeting[] }) {
+  const [vote, setVote] = useState<"up" | "down">();
+  const [status, setStatus] = useState("");
+  const fullText = [text, ...meetings.map(meeting => `${meeting.title}\n${meeting.summary}`)].join("\n\n");
+  function save() {
+    const url = URL.createObjectURL(new Blob([fullText], { type: "text/plain" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "meetly-reply.txt";
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setStatus("Reply downloaded.");
+  }
+  async function copy() {
+    try { await navigator.clipboard.writeText(fullText); setStatus("Reply copied."); }
+    catch { setStatus("Couldn’t copy the reply."); }
+  }
+  return <article className={chatStyles.turn}>
+    <p className={chatStyles.prompt}>{question}</p>
+    <div className={chatStyles.reply}>
+      <p>{text}</p>
+      {meetings.length > 0 && <Feed meetings={meetings} summaries />}
+      <div className={chatStyles.replyActions}>
+        <button type="button" onClick={save} aria-label="Download reply" title="Download reply"><Share size={16} /></button>
+        <button type="button" onClick={copy} aria-label="Copy reply" title="Copy reply"><Copy size={16} /></button>
+        <button type="button" onClick={() => setVote(vote === "up" ? undefined : "up")} aria-label="Helpful reply" aria-pressed={vote === "up"}><ThumbsUp size={16} /></button>
+        <button type="button" onClick={() => setVote(vote === "down" ? undefined : "down")} aria-label="Unhelpful reply" aria-pressed={vote === "down"}><ThumbsDown size={16} /></button>
+        {status && <small role="status">{status}</small>}
+      </div>
+    </div>
+  </article>;
 }
 
 export function DailyBrief() {

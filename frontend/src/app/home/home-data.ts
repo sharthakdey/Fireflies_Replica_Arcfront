@@ -1,6 +1,7 @@
 export type Meeting = {
   id: number;
   title: string;
+  host_name?: string;
   meeting_date: string;
   duration_seconds: number;
   summary: string;
