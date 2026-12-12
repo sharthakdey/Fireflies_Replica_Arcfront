@@ -15,3 +15,9 @@ Task Manager stores personal tasks and meeting-linked action items through FastA
 3. Read and write tasks via `GET /api/tasks`, `POST /api/tasks`, `PATCH /api/tasks/{id}` and `DELETE /api/tasks/{id}`. The list accepts an optional `meeting_id` for future meeting detail integration. Group tasks in the UI by creation date, due date or status.
 4. Apply a shared light/dark preference to the workspace, including the Meetings library and its dialogs. Preserve the public marketing page styling.
 5. Verify the Get started flow, assistant navigation, saved chat, dated brief, local scheduling, task CRUD, and theme persistence across routes and reloads.
+
+## Sidebar visual reference
+
+The Home shell uses the supplied 14 px Inter text, 20 px line height and `rgb(19, 19, 20)` dark sidebar background. The rail groups account and workspace tools, and the secondary sidebar holds assistant routes, chat history, feedback and connectors. Feedback is stored only in the browser.
+
+Inter is served locally under the bundled SIL Open Font License. The Gmail icon comes from Google's published asset and the Slack mark from Slack's CDN. The remaining outline controls use the existing Lucide icon set with sidebar sizing and stroke settings.

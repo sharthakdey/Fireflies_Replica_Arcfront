@@ -1,6 +1,6 @@
 "use client";
 
-import { AudioLines, Bell, CalendarCheck, CalendarPlus, ChevronDown, House, Layers, ListTodo, Mail, Menu, MessageSquare, Plus, Rss, Search, Settings2, Video, X } from "lucide-react";
+import { Bell, Bot, CalendarCheck, CalendarPlus, ChartNoAxesColumn, ChevronDown, Download, House, Layers, ListChecks, Menu, Plus, Rss, Search, Settings, Smile, Sparkles, Star, UserRoundPlus, Video, X, Zap } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
@@ -27,7 +27,7 @@ const links = [
   { href: "/home/daily-brief", label: "Daily Brief", icon: Rss },
   { href: "/home/meeting-prep", label: "Meeting Prep", icon: CalendarCheck },
   { href: "/home/meeting-prep?schedule=1", label: "Scheduler", icon: CalendarPlus },
-  { href: "/home/tasks", label: "Task Manager", icon: ListTodo },
+  { href: "/home/tasks", label: "Task Manager", icon: ListChecks },
 ];
 
 export default function AssistantShell({ children }: { children: ReactNode }) {
@@ -44,6 +44,7 @@ export default function AssistantShell({ children }: { children: ReactNode }) {
   const [active, setActive] = useState<string>();
   const [searchChats, setSearchChats] = useState(false);
   const [query, setQuery] = useState("");
+  const [feedback, setFeedback] = useState(false);
 
   useEffect(() => {
     const request = new AbortController();
@@ -57,6 +58,7 @@ export default function AssistantShell({ children }: { children: ReactNode }) {
     return () => request.abort();
   }, [version]);
   useEffect(() => {
+    try { setFeedback(!localStorage.getItem("meetly-sidebar-feedback")); } catch { setFeedback(true); }
     try {
       const saved: unknown = JSON.parse(localStorage.getItem("meetly-chats") ?? "[]");
       if (Array.isArray(saved)) setHistory(saved.filter(row => typeof row?.id === "string" && typeof row.question === "string"));
@@ -94,23 +96,44 @@ export default function AssistantShell({ children }: { children: ReactNode }) {
     pick: (meeting: Meeting) => setPanel({ kind: "meeting", meeting }), chat: history.find(row => row.id === active), ask,
   };
   const unread = !read && meetings.some(meeting => meeting.summary.trim());
+  const settings = () => setPanel({ kind: "settings" });
+  function closeFeedback(value: string) {
+    try { localStorage.setItem("meetly-sidebar-feedback", value); } catch {}
+    setFeedback(false);
+    if (value !== "dismissed") setNotice("Thanks for your feedback.");
+  }
   return <Context.Provider value={value}>
     <div className={s.workspace}>
       <aside className={s.rail} aria-label="Workspace navigation">
-        <Link href="/home" className={s.brand} aria-label="Meetly"><AudioLines size={19} /></Link>
-        <Link href="/home" aria-label="Home" title="Home" aria-current={pathname === "/home" ? "page" : undefined}><House size={18} /></Link>
-        <Link href="/meetings" aria-label="Meetings" title="Meetings"><Video size={19} /></Link>
-        <Link href="/home/meeting-prep" aria-label="Upcoming meetings" title="Upcoming meetings"><CalendarCheck size={18} /></Link>
-        <Link href="/home/tasks" aria-label="Workspace tasks" title="Workspace tasks"><ListTodo size={18} /></Link>
-        <button className={s.railEnd} aria-label="Workspace settings" title="Workspace settings" onClick={() => setPanel({ kind: "settings" })}><Settings2 size={18} /></button>
+        <button className={s.brand} onClick={settings} aria-label="Sharthak’s profile" title="Sharthak’s profile">S</button>
+        <nav className={s.railGroup} aria-label="Workspace">
+          <Link href="/home" aria-label="Home" title="Home" aria-current={pathname === "/home" ? "page" : undefined}><House /></Link>
+          <Link href="/meetings" aria-label="Meetings" title="Meetings"><Video /></Link>
+          <Link href="/home/meeting-prep?schedule=1" aria-label="Scheduler" title="Scheduler"><CalendarPlus /></Link>
+          <Link href="/home" aria-label="Ask Pip" title="Ask Pip" onClick={() => setActive(undefined)}><Sparkles /></Link>
+        </nav>
+        <nav className={s.railGroup} aria-label="Workspace tools">
+          <button onClick={() => setPanel({ kind: "analytics" })} aria-label="Analytics" title="Analytics"><ChartNoAxesColumn /></button>
+          <button onClick={() => connector("Voice agents")} aria-label="Voice agents" title="Voice agents"><Bot /></button>
+        </nav>
+        <nav className={s.railGroup} aria-label="Integrations">
+          <button className={s.railBolt} onClick={() => connector("Integrations")} aria-label="Integrations" title="Integrations"><Zap /></button>
+        </nav>
+        <nav className={s.railEnd} aria-label="Account tools">
+          <button onClick={() => setPanel({ kind: "invite" })} aria-label="Invite teammates" title="Invite teammates"><UserRoundPlus /></button>
+          <button onClick={() => connector("Desktop app")} aria-label="Desktop app" title="Desktop app"><Download /></button>
+          <button onClick={() => connector("Connectors")} aria-label="Open workspace connectors" title="Connectors"><Layers /></button>
+          <button onClick={settings} aria-label="Workspace settings" title="Workspace settings"><Settings /></button>
+          <button onClick={() => { setDrawer(true); setFeedback(true); }} aria-label="Give feedback" title="Give feedback"><Smile /></button>
+        </nav>
       </aside>
       {drawer && <button className={s.scrim} onClick={() => setDrawer(false)} aria-label="Dismiss assistant navigation" />}
       <aside className={s.sidebar} id="assistant-navigation" data-open={drawer}>
         <nav aria-label="Assistant tools" className={s.nav}>
           <Link href="/home" onClick={() => { setActive(undefined); setDrawer(false); }} aria-current={pathname === "/home" ? "page" : undefined}><Plus size={19} />New Chat</Link>
           {links.map(({ href, label, icon: Icon }) => <Link key={href} href={href} onClick={() => setDrawer(false)} aria-current={pathname === href ? "page" : undefined}><Icon size={18} />{label}</Link>)}
-          <button onClick={() => { setDrawer(false); connector("Email Assistant"); }}><Mail size={18} />Email Assistant</button>
-          <button onClick={() => { setDrawer(false); connector("Slack Assistant"); }}><MessageSquare size={18} />Slack Assistant</button>
+          <button onClick={() => { setDrawer(false); connector("Email Assistant"); }}><img src="/sidebar/gmail.svg" width={16} height={16} alt="" />Email Assistant</button>
+          <button onClick={() => { setDrawer(false); connector("Slack Assistant"); }}><img src="/sidebar/slack.png" width={16} height={16} alt="" />Slack Assistant</button>
         </nav>
         <section className={s.chats} aria-label="Chat history">
           <header><h2>Chats</h2><button className={s.iconButton} aria-label="Search chats" onClick={() => setSearchChats(open => !open)}>{searchChats ? <X size={16} /> : <Search size={16} />}</button></header>
@@ -119,7 +142,13 @@ export default function AssistantShell({ children }: { children: ReactNode }) {
             <Link key={row.id} href="/home" title={row.question} aria-current={active === row.id && pathname === "/home" ? "true" : undefined} onClick={() => { setActive(row.id); setDrawer(false); }}>{row.question}</Link>)}
           {!history.length && <p>Saved questions appear here.</p>}
         </section>
-        <button className={s.connect} onClick={() => { setDrawer(false); connector("Connectors"); }}><Layers size={18} />Connectors</button>
+        <div className={s.sidebarFooter}>
+          {feedback && <section className={s.feedback} aria-label="Home feedback">
+            <header><p>Did you like the new Home?</p><button onClick={() => closeFeedback("dismissed")} aria-label="Dismiss feedback"><X size={14} /></button></header>
+            <div>{[1, 2, 3, 4, 5].map(rating => <button key={rating} onClick={() => closeFeedback(String(rating))} aria-label={`Rate Home ${rating} out of 5`}><Star size={16} fill="currentColor" /></button>)}</div>
+          </section>}
+          <button className={s.connect} onClick={() => { setDrawer(false); connector("Connectors"); }}><Layers size={17} />Connectors</button>
+        </div>
       </aside>
       <div className={s.main}>
         <header className={s.toolbar}>
