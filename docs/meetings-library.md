@@ -17,3 +17,13 @@ FastAPI and SQLite store the meeting, participants and notebook details in one t
 5. Verify the desktop and phone layouts, Home handoff, All/My views, all six filter categories, channel organization and Ask Pip. Create a record, reload the page and restart the test API to check SQLite persistence.
 
 The Capture form covers completed meeting records and summaries. Live recording, calendar scheduling, audio transcription and full transcript playback have separate milestones.
+
+## Sidebar design
+
+### HLD — High-level design
+
+The rail groups workspace navigation, tools and account controls. The sidebar lists meeting views and searchable personal channels. On phones, the same sidebar opens as a drawer.
+
+### LLD — Low-level design
+
+On desktop, the rail and channel panel are 60 px and 273 px wide. The sidebar uses local Inter at 15 px, 44 px view rows, and theme-specific colors. The library keeps All Meetings as its default view. The rail reuses the app’s Settings and Ask Pip actions, links to Scheduler, and opens the Voice Agent Meetings view. Account and integration actions without connected services use the notebook’s existing info dialog.

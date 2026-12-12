@@ -186,7 +186,7 @@ export default function Notebook({ initialSearch, addOnOpen, initialShared }: { 
 
   return (
     <div className={styles.workspace}>
-      <WorkspaceRail assistant={toggleAssistant} onSettings={() => info("Workspace settings", "Open Home to manage meeting and capture preferences.")} />
+      <WorkspaceRail assistant={toggleAssistant} chooseVoice={() => choose("voice")} info={info} />
       {channelsOpen && <button className={styles.drawerBackdrop} onClick={() => setChannelsOpen(false)} aria-label="Dismiss channels" />}
       <Channels channels={channels} choose={choose} view={view} addChannel={() => setPanel({ kind: "channel" })} expanded={channelsOpen} close={() => setChannelsOpen(false)} />
       <div className={styles.main}>

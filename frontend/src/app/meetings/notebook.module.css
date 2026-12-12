@@ -1,6 +1,6 @@
 .workspace {
-  --rail: 58px;
-  --channels: 248px;
+  --rail: 60px;
+  --channels: 273px;
   --header: 60px;
   --ink: var(--app-ink);
   --muted: var(--app-muted);
@@ -25,53 +25,19 @@
 .workspace svg { flex-shrink: 0; }
 .workspace input[type="checkbox"] { width: 15px; height: 15px; margin: 0; accent-color: var(--violet); cursor: pointer; }
 
-.rail {
-  z-index: 5;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-height: 0;
-  padding: 14px 7px;
-  border-right: 1px solid var(--line);
-  background: var(--app-sidebar);
-}
-.rail nav { display: grid; gap: 4px; padding-top: 29px; }
-.rail :is(a, button), .icon, .square, .channelToggle, .channelClose {
+.icon, .square, .channelToggle, .channelClose {
   display: grid; place-items: center; width: 36px; height: 36px; padding: 0;
   border: 0; border-radius: 7px; background: transparent; color: var(--muted);
 }
-.rail .mark { width: 31px; height: 31px; background: var(--app-primary); color: #fff; border-radius: 9px; }
-.rail :is(nav a, button):hover, .rail a[aria-current], .icon:hover, .square:hover { color: var(--violet); background: var(--tint); }
-.rail .railSettings { margin-top: auto; }
-.channels { background: var(--surface); border-right: 1px solid var(--line); overflow-y: auto; }
-.channelSearch {
-  height: var(--header); display: flex; gap: 6px; align-items: center;
-  padding: 10px 12px; border-bottom: 1px solid var(--line);
-}
+.icon:hover, .square:hover { color: var(--violet); background: var(--tint); }
 .searchField, .inlineSearch {
   display: flex; align-items: center; gap: 8px; min-width: 0;
   min-height: 35px; padding: 0 9px; border: 1px solid var(--line); border-radius: 7px;
   background: var(--app-raised); color: var(--muted);
 }
-.channelSearch .searchField { background: var(--app-surface); width: 100%; }
 .searchField input, .inlineSearch input { flex: 1; width: 100%; min-width: 0; border: 0; background: transparent; }
 .searchField input:focus, .inlineSearch input:focus { outline: none; }
 .searchField:focus-within, .inlineSearch:focus-within { border-color: #9485da; }
-.views { padding: 12px; }
-.views button {
-  display: flex; align-items: center; gap: 12px; min-height: 43px; width: 100%; min-width: 0;
-  padding: 7px 11px; border: 0; border-radius: 7px; color: var(--muted); background: transparent; text-align: left;
-}
-.views button + button { margin-top: 3px; }
-.views button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.views button:hover, .views button[aria-pressed="true"] { background: var(--tint); color: var(--violet); }
-.views button[aria-pressed="true"] { font-weight: 650; }
-.channelList { padding: 20px 14px 24px; border-top: 1px solid var(--line); }
-.channelList h2 { padding-left: 2px; font-size: 14px; font-weight: 650; }
-.channelList .views { padding: 9px 0; }
-.channelList > button { display: flex; margin: 10px auto 0; }
-.channelEmpty { display: grid; justify-items: center; gap: 9px; padding: 16px 8px 3px; text-align: center; color: var(--muted); }
-.channelEmpty svg { color: #9b83cb; }
 .drawerBackdrop, .assistantBackdrop, .channelClose, .channelToggle { display: none; }
 
 .main, .library { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
@@ -226,11 +192,6 @@
 }
 @media (max-width: 720px) {
   .workspace { --rail: 48px; --header: 55px; grid-template-columns: var(--rail) minmax(0, 1fr); font-size: 14px; }
-  .channels { display: none; }
-  .channels[data-expanded="true"] {
-    display: block; position: fixed; z-index: 12; inset: 0 auto 0 var(--rail); width: min(256px, calc(100% - var(--rail)));
-    box-shadow: 10px 0 26px #21263f26;
-  }
   .channelToggle, .channelClose { display: grid; }
   .header { padding-inline: 7px; }
   .title, .headerActions { gap: 3px; }

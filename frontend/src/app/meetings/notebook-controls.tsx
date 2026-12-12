@@ -1,29 +1,52 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import {
-  AudioLines, Bell, Bot, CalendarDays, ChevronDown, FileText, Folder, Hash, House, ListFilter, LockKeyhole,
-  MessageSquare, Mic, PanelLeft, PanelRight, Plus, Search, Settings2, Upload, UserRound, UsersRound, Video, X, Clock3,
+  Bell, Bot, CalendarDays, CalendarPlus, ChartNoAxesColumn, ChevronDown, Clock3, Download, Folder, Hash,
+  House, Layers, ListFilter, LockKeyhole, Mic, PanelLeft, PanelRight, PanelsTopLeft, Plus, Search,
+  Settings, Sparkles, Upload, UserRound, UserRoundPlus, UsersRound, Video, X, Zap,
 } from "lucide-react";
 import { DURATIONS, EMPTY_FILTERS, LIBRARY_VIEWS, SOURCES, VISIBILITIES } from "./notebook-data";
 import type { Channel, Filters, NotebookMeeting, View } from "./notebook-data";
 import styles from "./notebook.module.css";
+import sidebar from "./sidebar.module.css";
 import ThemeSwitch from "../workspace-theme";
 
-const icons = { mine: Hash, all: FileText, voice: Bot, uploads: Upload };
+const icons = { mine: Hash, all: PanelsTopLeft, voice: Bot, uploads: Upload };
 
-export function WorkspaceRail({ assistant, onSettings }: { assistant: () => void; onSettings: () => void }) {
+export function WorkspaceRail({ assistant, chooseVoice, info }: {
+  assistant: () => void;
+  chooseVoice: () => void;
+  info: (title: string, message: string) => void;
+}) {
   return (
-    <aside className={styles.rail}>
-      <Link href="/home" className={styles.mark} aria-label="Meetly workspace" title="Meetly workspace"><AudioLines size={21} /></Link>
-      <nav aria-label="Workspace navigation">
-        <Link href="/home" aria-label="Home" title="Home"><House size={19} /></Link>
-        <Link href="/meetings" aria-current="page" aria-label="Meetings" title="Meetings"><Video size={19} /></Link>
-        <button onClick={assistant} aria-label="Ask Pip" title="Ask Pip"><MessageSquare size={18} /></button>
+    <aside className={sidebar.rail} aria-label="Workspace navigation">
+      <Link href="/home" className={sidebar.profile} aria-label="Meetly workspace" title="Meetly workspace">S</Link>
+      <nav className={sidebar.railGroup} aria-label="Workspace">
+        <Link href="/home" aria-label="Home" title="Home"><House /></Link>
+        <Link href="/meetings" aria-current="page" aria-label="Meetings" title="Meetings"><Video /></Link>
+        <Link href="/home/meeting-prep?schedule=1" aria-label="Scheduler" title="Scheduler"><CalendarPlus /></Link>
+        <button onClick={assistant} aria-label="Ask Pip" title="Ask Pip"><Sparkles /></button>
       </nav>
-      <div className={styles.railSettings}>
+      <nav className={sidebar.railGroup} aria-label="Workspace tools">
+        <button aria-label="Analytics" title="Analytics"
+          onClick={() => info("Workspace analytics", "Workspace-wide analytics are coming soon.")}><ChartNoAxesColumn /></button>
+        <button aria-label="Voice agents" title="Voice agents" onClick={chooseVoice}><Bot /></button>
+      </nav>
+      <nav className={sidebar.railGroup} aria-label="Integrations">
+        <button className={sidebar.integrations} aria-label="Integrations" title="Integrations"
+          onClick={() => info("Integrations", "Calendar and conferencing integrations are coming soon.")}><Zap /></button>
+      </nav>
+      <nav className={sidebar.railEnd} aria-label="Account tools">
         <ThemeSwitch />
-        <button onClick={onSettings} aria-label="Workspace settings" title="Workspace settings"><Settings2 size={18} /></button>
-      </div>
+        <button aria-label="Invite teammates" title="Invite teammates"
+          onClick={() => info("Invite teammates", "Team invitations are coming soon.")}><UserRoundPlus /></button>
+        <button aria-label="Desktop app" title="Desktop app"
+          onClick={() => info("Desktop app", "Meetly is currently available in your browser.")}><Download /></button>
+        <button aria-label="Connectors" title="Connectors"
+          onClick={() => info("Connectors", "Email and messaging connectors are coming soon.")}><Layers /></button>
+        <button aria-label="Workspace settings" title="Workspace settings"
+          onClick={() => info("Workspace settings", "Open Home to manage meeting and capture preferences.")}><Settings /></button>
+      </nav>
     </aside>
   );
 }
@@ -41,29 +64,31 @@ export function Channels({ channels, view, choose, addChannel, close, expanded }
   const [search, setSearch] = useState("");
   const visible = channels.filter(channel => channel.name.toLowerCase().includes(search.trim().toLowerCase()));
   return (
-    <aside className={styles.channels} id="meeting-channels" data-expanded={expanded} aria-label="Meeting channels">
-      <div className={styles.channelSearch}>
-        <label className={styles.searchField}><Search size={17} /><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search channels" aria-label="Search channels" /></label>
+    <aside className={sidebar.channels} id="meeting-channels" data-expanded={expanded} aria-label="Meeting channels">
+      <div className={sidebar.searchBar}>
+        <label className={sidebar.search}><Search size={16} /><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search channels" aria-label="Search channels" /></label>
         <button className={styles.channelClose} onClick={close} aria-label="Close channels"><X size={18} /></button>
       </div>
-      <nav className={styles.views} aria-label="Library views">
+      <nav className={sidebar.views} aria-label="Library views">
         {LIBRARY_VIEWS.map(({ id, label }) => {
           const Icon = icons[id];
-          return <button key={id} aria-pressed={id === view} onClick={() => choose(id)}><Icon size={18} /><span>{label}</span></button>;
+          return <button className={sidebar.row} key={id} aria-pressed={id === view} onClick={() => choose(id)}>
+            <Icon size={16} /><span>{label}</span>{id === "uploads" && <small className={sidebar.badge} aria-hidden="true">NEW</small>}
+          </button>;
         })}
       </nav>
-      <section className={styles.channelList} aria-labelledby="all-channels">
+      <section className={sidebar.channelList} aria-labelledby="all-channels">
         <h2 id="all-channels">All channels</h2>
         {channels.length ? (
-          <nav className={styles.views} aria-label="Personal channels">
+          <nav className={sidebar.personal} aria-label="Personal channels">
             {visible.map(channel => {
               const id = `channel:${channel.name}` as const;
-              return <button key={channel.name} aria-pressed={id === view} onClick={() => choose(id)}><Folder size={17} /><span>{channel.name}</span></button>;
+              return <button className={sidebar.row} key={channel.name} aria-pressed={id === view} onClick={() => choose(id)}><Folder size={16} /><span>{channel.name}</span></button>;
             })}
-            {!visible.length && <p className={styles.channelEmpty}>No matching channels.</p>}
+            {!visible.length && <p className={sidebar.channelEmpty}>No matching channels.</p>}
           </nav>
-        ) : <div className={styles.channelEmpty}><Hash size={26} /><p>Group related meetings in a channel.</p></div>}
-        <button className={styles.secondary} onClick={addChannel}><Plus size={17} /> Channel</button>
+        ) : <div className={sidebar.channelEmpty}><Hash size={22} /><p>Create channels to organize your conversations</p></div>}
+        <button className={sidebar.add} onClick={addChannel}><Plus size={17} /> Channel</button>
       </section>
     </aside>
   );
