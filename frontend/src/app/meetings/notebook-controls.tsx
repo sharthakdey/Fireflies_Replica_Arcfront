@@ -7,6 +7,7 @@ import {
 import { DURATIONS, EMPTY_FILTERS, LIBRARY_VIEWS, SOURCES, VISIBILITIES } from "./notebook-data";
 import type { Channel, Filters, NotebookMeeting, View } from "./notebook-data";
 import styles from "./notebook.module.css";
+import ThemeSwitch from "../workspace-theme";
 
 const icons = { mine: Hash, all: FileText, voice: Bot, uploads: Upload };
 
@@ -19,7 +20,10 @@ export function WorkspaceRail({ assistant, onSettings }: { assistant: () => void
         <Link href="/meetings" aria-current="page" aria-label="Meetings" title="Meetings"><Video size={19} /></Link>
         <button onClick={assistant} aria-label="Ask Pip" title="Ask Pip"><MessageSquare size={18} /></button>
       </nav>
-      <button className={styles.railSettings} onClick={onSettings} aria-label="Workspace settings" title="Workspace settings"><Settings2 size={18} /></button>
+      <div className={styles.railSettings}>
+        <ThemeSwitch />
+        <button onClick={onSettings} aria-label="Workspace settings" title="Workspace settings"><Settings2 size={18} /></button>
+      </div>
     </aside>
   );
 }

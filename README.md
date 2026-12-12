@@ -36,6 +36,8 @@ Open `http://localhost:3000/` for the public landing page. Choose **Open workspa
 
 ## Home dashboard
 
+Get started opens the chat-first workspace. Daily Brief, Meeting Prep and Task Manager are available from its assistant menu. The [assistant workspace plan](docs/assistant-workspace.md) covers dark mode, local scheduling and the tasks API.
+
 [Home dashboard reference analysis and implementation plan](docs/home-dashboard.md) covers the Fireflies guide, the HLD and LLD, and how to test this milestone.
 
 ## Meetings library

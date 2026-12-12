@@ -1,5 +1,7 @@
 # Meetly Home dashboard
 
+This document describes the earlier Welcome dashboard. The [assistant workspace](assistant-workspace.md) describes the current chat-first Home.
+
 [Fireflies Welcome dashboard reference](https://guide.fireflies.ai/articles/8020055559-fireflies-welcome-screen-a-guide-to-your-new-home-screen)
 
 The guide covers the Welcome dashboard seen after sign-in. It documents an onboarding screen for an empty library, assistant cards after the first meeting, and a fuller activity list as the library grows. Fireflies also documents a [separate chat-first Home](https://guide.fireflies.ai/articles/5134720340-Meet-the-New-Fireflies-Home-Dashboard) for newer accounts. The Welcome dashboard is the reference for this milestone.

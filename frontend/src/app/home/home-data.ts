@@ -8,14 +8,11 @@ export type Meeting = {
 };
 
 export type Panel =
-  | { kind: "search" | "brief" | "notifications" | "invite" | "settings" | "analytics" }
+  | { kind: "search" | "notifications" | "invite" | "settings" | "analytics" }
   | { kind: "meeting"; meeting: Meeting }
-  | { kind: "ask"; question: string }
   | { kind: "preview"; title: string; description: string };
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api";
-export const ACTIVITY = ["Recent", "Upcoming", "AI Feed"] as const;
-export type Activity = (typeof ACTIVITY)[number];
 
 const meetingDate = new Intl.DateTimeFormat("en", { month: "short", day: "numeric" });
 const meetingTime = new Intl.DateTimeFormat("en", { hour: "numeric", minute: "2-digit" });

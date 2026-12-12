@@ -19,12 +19,12 @@ type Panel =
 const channelKey = "meetly-personal-channels";
 const compactAssistant = "(max-width: 1050px)";
 
-export default function Notebook({ initialSearch, addOnOpen }: { initialSearch: string; addOnOpen: boolean }) {
+export default function Notebook({ initialSearch, addOnOpen, initialShared }: { initialSearch: string; addOnOpen: boolean; initialShared: boolean }) {
   const [meetings, setMeetings] = useState<NotebookMeeting[]>([]);
   const [load, setLoad] = useState<"loading" | "ready" | "error">("loading");
   const [attempt, setAttempt] = useState(0);
-  const [view, setView] = useState<View>("all");
-  const [shared, setShared] = useState(false);
+  const [view, setView] = useState<View>(initialShared ? "mine" : "all");
+  const [shared, setShared] = useState(initialShared);
   const [query, setQuery] = useState(initialSearch);
   const [searchOpen, setSearchOpen] = useState(Boolean(initialSearch));
   const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);

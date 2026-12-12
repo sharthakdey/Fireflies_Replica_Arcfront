@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import Link from "next/link";
-import { ArrowUp, ChevronRight, Clock3, Link2, Search, X } from "lucide-react";
-import { askMeetings, findMeetings, meetingStamp } from "./home-data";
+import { ChevronRight, Clock3, Link2, Search, X } from "lucide-react";
+import { findMeetings, meetingStamp } from "./home-data";
 import type { Meeting, Panel } from "./home-data";
 import styles from "./home.module.css";
 
-function Dialog({ title, close, bottom, children }: { title: string; close: () => void; bottom: boolean; children: ReactNode }) {
+export function WorkspaceDialog({ title, close, children }: { title: string; close?: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current;
@@ -14,13 +14,13 @@ function Dialog({ title, close, bottom, children }: { title: string; close: () =
     return () => dialog?.close();
   }, []);
   return (
-    <dialog ref={ref} className={styles.dialog} aria-labelledby="home-dialog-title" data-bottom={bottom}
-      onCancel={event => { event.preventDefault(); close(); }}
-      onClick={event => { if (event.target === event.currentTarget) close(); }}>
+    <dialog ref={ref} className={styles.dialog} aria-labelledby="home-dialog-title"
+      onCancel={event => { event.preventDefault(); close?.(); }}
+      onClick={event => { if (event.target === event.currentTarget) close?.(); }}>
       <div className={styles.dialogContent}>
         <header className={styles.dialogHeader}>
           <h2 id="home-dialog-title">{title}</h2>
-          <button className={styles.iconButton} onClick={close} aria-label="Close dialog"><X size={20} /></button>
+          <button className={styles.iconButton} onClick={close} disabled={!close} aria-label="Close dialog"><X size={20} /></button>
         </header>
         {children}
       </div>
@@ -28,10 +28,10 @@ function Dialog({ title, close, bottom, children }: { title: string; close: () =
   );
 }
 
-function Results({ meetings, pick, summaries = false }: { meetings: Meeting[]; pick: (meeting: Meeting) => void; summaries?: boolean }) {
+function Results({ meetings, pick }: { meetings: Meeting[]; pick: (meeting: Meeting) => void }) {
   return <div className={styles.results}>{meetings.map(meeting => (
     <button key={meeting.id} onClick={() => pick(meeting)}>
-      <span><strong>{meeting.title}</strong><small>{summaries ? meeting.summary : meetingStamp(meeting.meeting_date)}</small></span>
+      <span><strong>{meeting.title}</strong><small>{meetingStamp(meeting.meeting_date)}</small></span>
       <ChevronRight size={17} />
     </button>
   ))}</div>;
@@ -47,30 +47,6 @@ function SearchPane({ meetings, pick }: { meetings: Meeting[]; pick: (meeting: M
       </label>
       <p className={styles.hint} role="status">{query.trim() ? matches.length ? "Matching meetings" : "No meetings match your search." : meetings.length ? "Recent meetings" : "Your library is empty."}</p>
       <Results meetings={matches} pick={pick} />
-    </>
-  );
-}
-
-function AskPane({ meetings, question, pick }: { meetings: Meeting[]; question: string; pick: (meeting: Meeting) => void }) {
-  const [input, setInput] = useState("");
-  const [submitted, setSubmitted] = useState(question);
-  const matches = submitted ? askMeetings(meetings, submitted) : [];
-  function ask(event: FormEvent) {
-    event.preventDefault();
-    const trimmed = input.trim();
-    if (trimmed) { setSubmitted(trimmed); setInput(""); }
-  }
-  return (
-    <>
-      {submitted ? <>
-        <p className={styles.askQuestion}>{submitted}</p>
-        <p className={styles.hint} role="status">{matches.length ? "From your saved meeting notes" : "No summaries match. Try a meeting title, participant, or topic."}</p>
-        <Results meetings={matches} pick={pick} summaries />
-      </> : <p className={styles.hint}>Find a topic, decision, or participant in your saved notes.</p>}
-      <form className={styles.dialogInput} onSubmit={ask}>
-        <input autoFocus value={input} onChange={event => setInput(event.target.value)} placeholder="e.g. What did we decide about the launch?" aria-label="Ask Pip a question" />
-        <button className={styles.primary} disabled={!input.trim()} aria-label="Search saved notes"><ArrowUp size={17} /></button>
-      </form>
     </>
   );
 }
@@ -160,14 +136,6 @@ export function HomeDialogs({ panel, meetings, unread, open, close, markRead, no
       title = "Search meetings";
       content = <SearchPane meetings={meetings} pick={pick} />;
       break;
-    case "ask":
-      title = "Ask Pip";
-      content = <AskPane meetings={meetings} question={panel.question} pick={pick} />;
-      break;
-    case "brief":
-      title = "Daily Brief";
-      content = summaries.length ? <Results meetings={summaries.slice(0, 3)} pick={pick} summaries /> : <p>No meeting summaries are ready yet.</p>;
-      break;
     case "notifications":
       title = "Notifications";
       content = <>
@@ -195,5 +163,5 @@ export function HomeDialogs({ panel, meetings, unread, open, close, markRead, no
       content = <><p>{panel.description}</p>{libraryLink}</>;
       break;
   }
-  return <Dialog key={panel.kind} title={title} close={close} bottom={panel.kind === "ask"}>{content}</Dialog>;
+  return <WorkspaceDialog key={panel.kind} title={title} close={close}>{content}</WorkspaceDialog>;
 }

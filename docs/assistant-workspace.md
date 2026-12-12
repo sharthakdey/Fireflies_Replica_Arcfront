@@ -1,0 +1,17 @@
+# Assistant workspace
+
+The latest screenshots show a chat-first Home with a narrow workspace rail, an assistant menu, a large composer and quick links. Daily Brief, Meeting Prep and Task Manager use the same navigation. Meetly follows that structure in light and dark modes with its own branding.
+
+## HLD — High-level design
+
+Get started opens `/home`. Each assistant tool has its own URL and shares the workspace layout. Home and Daily Brief find answers in saved meeting summaries. Meeting Prep separates future meetings from completed ones and surfaces notes from conversations with overlapping participants. Capture retains the existing completed-meeting workflow and can also save a future meeting to the local schedule.
+
+Task Manager stores personal tasks and meeting-linked action items through FastAPI. SQLite creates the additive `workspace_tasks` table on startup. Each row holds an assignee, completion status, creation date, optional due date and optional meeting foreign key. Theme, chat history and prep notes are browser preferences. External email, Slack and calendar connectors remain demo entry points.
+
+## LLD — Low-level design
+
+1. Use the shared layout in `frontend/src/app/home/layout.tsx` for Home, Daily Brief, Meeting Prep and Task Manager. The layout fetches the existing meeting list once and provides common navigation, search and recap previews.
+2. Use simple keyword matching across saved summaries for chat. Daily Brief limits the meeting set to the selected period. Meeting Prep scopes context to the selected meeting and previous conversations with its participants.
+3. Read and write tasks via `GET /api/tasks`, `POST /api/tasks`, `PATCH /api/tasks/{id}` and `DELETE /api/tasks/{id}`. The list accepts an optional `meeting_id` for future meeting detail integration. Group tasks in the UI by creation date, due date or status.
+4. Apply a shared light/dark preference to the workspace, including the Meetings library and its dialogs. Preserve the public marketing page styling.
+5. Verify the Get started flow, assistant navigation, saved chat, dated brief, local scheduling, task CRUD, and theme persistence across routes and reloads.

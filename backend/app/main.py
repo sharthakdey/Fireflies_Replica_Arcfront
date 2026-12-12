@@ -11,6 +11,7 @@ from .models import Meeting, Participant
 from .notebook import MeetingDraft, NotebookMeeting, NotebookMetadata, notebook_meeting, save_meeting
 from .schemas import DashboardStats
 from .seed import seed
+from .tasks import router as task_router
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
@@ -19,6 +20,7 @@ async def lifespan(_: FastAPI):
     yield
 
 app = FastAPI(title="Meetly API", version="0.1.0", lifespan=lifespan)
+app.include_router(task_router)
 origins = getenv("MEETLY_ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000")
 app.add_middleware(
     CORSMiddleware, allow_origins=[origin.strip() for origin in origins.split(",")],

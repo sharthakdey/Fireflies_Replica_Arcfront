@@ -1,0 +1,143 @@
+"use client";
+
+import { AudioLines, Bell, CalendarCheck, CalendarPlus, ChevronDown, House, Layers, ListTodo, Mail, Menu, MessageSquare, Plus, Rss, Search, Settings2, Video, X } from "lucide-react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { createContext, useContext, useEffect, useState } from "react";
+import type { ReactNode } from "react";
+import ThemeSwitch from "../workspace-theme";
+import { API_URL } from "./home-data";
+import type { Meeting, Panel } from "./home-data";
+import { HomeDialogs } from "./home-dialogs";
+import s from "./home.module.css";
+
+type Chat = { id: string; question: string };
+type Workspace = {
+  meetings: Meeting[]; state: "loading" | "ready" | "error"; reload: () => void;
+  pick: (meeting: Meeting) => void; connector: (title: string) => void;
+  chat: Chat | undefined; ask: (question: string) => void;
+};
+const Context = createContext<Workspace | null>(null);
+export function useWorkspace() {
+  const value = useContext(Context);
+  if (!value) throw new Error("Assistant layout is required");
+  return value;
+}
+const links = [
+  { href: "/home/daily-brief", label: "Daily Brief", icon: Rss },
+  { href: "/home/meeting-prep", label: "Meeting Prep", icon: CalendarCheck },
+  { href: "/home/meeting-prep?schedule=1", label: "Scheduler", icon: CalendarPlus },
+  { href: "/home/tasks", label: "Task Manager", icon: ListTodo },
+];
+
+export default function AssistantShell({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [meetings, setMeetings] = useState<Meeting[]>([]);
+  const [state, setState] = useState<Workspace["state"]>("loading");
+  const [version, setVersion] = useState(0);
+  const [panel, setPanel] = useState<Panel | null>(null);
+  const [read, setRead] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [drawer, setDrawer] = useState(false);
+  const [history, setHistory] = useState<Chat[]>([]);
+  const [active, setActive] = useState<string>();
+  const [searchChats, setSearchChats] = useState(false);
+  const [query, setQuery] = useState("");
+
+  useEffect(() => {
+    const request = new AbortController();
+    setState("loading");
+    fetch(`${API_URL}/meetings?sort=recent`, { signal: request.signal, cache: "no-store" }).then(async response => {
+      if (!response.ok) throw new Error("Meetings unavailable");
+      const rows = await response.json();
+      if (!Array.isArray(rows)) throw new Error("Invalid meetings response");
+      if (!request.signal.aborted) { setMeetings(rows); setState("ready"); }
+    }).catch(() => { if (!request.signal.aborted) setState("error"); });
+    return () => request.abort();
+  }, [version]);
+  useEffect(() => {
+    try {
+      const saved: unknown = JSON.parse(localStorage.getItem("meetly-chats") ?? "[]");
+      if (Array.isArray(saved)) setHistory(saved.filter(row => typeof row?.id === "string" && typeof row.question === "string"));
+    } catch {}
+  }, []);
+  useEffect(() => {
+    const key = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+      if (event.key.toLowerCase() === "k") { event.preventDefault(); setPanel({ kind: "search" }); }
+      if (event.key.toLowerCase() === "j") {
+        event.preventDefault();
+        if (pathname === "/home") document.getElementById("home-ask-input")?.focus();
+        else router.push("/home");
+      }
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [pathname, router]);
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(""), 3000);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
+
+  function ask(question: string) {
+    const chat = { id: crypto.randomUUID(), question };
+    const next = [chat, ...history].slice(0, 24);
+    setHistory(next);
+    setActive(chat.id);
+    try { localStorage.setItem("meetly-chats", JSON.stringify(next)); } catch {}
+  }
+  const connector = (title: string) => setPanel({ kind: "preview", title, description: "This connector is planned. You can search and review meeting notes in this workspace today." });
+  const value = {
+    meetings, state, reload: () => setVersion(n => n + 1), connector,
+    pick: (meeting: Meeting) => setPanel({ kind: "meeting", meeting }), chat: history.find(row => row.id === active), ask,
+  };
+  const unread = !read && meetings.some(meeting => meeting.summary.trim());
+  return <Context.Provider value={value}>
+    <div className={s.workspace}>
+      <aside className={s.rail} aria-label="Workspace navigation">
+        <Link href="/home" className={s.brand} aria-label="Meetly"><AudioLines size={19} /></Link>
+        <Link href="/home" aria-label="Home" title="Home" aria-current={pathname === "/home" ? "page" : undefined}><House size={18} /></Link>
+        <Link href="/meetings" aria-label="Meetings" title="Meetings"><Video size={19} /></Link>
+        <Link href="/home/meeting-prep" aria-label="Upcoming meetings" title="Upcoming meetings"><CalendarCheck size={18} /></Link>
+        <Link href="/home/tasks" aria-label="Workspace tasks" title="Workspace tasks"><ListTodo size={18} /></Link>
+        <button className={s.railEnd} aria-label="Workspace settings" title="Workspace settings" onClick={() => setPanel({ kind: "settings" })}><Settings2 size={18} /></button>
+      </aside>
+      {drawer && <button className={s.scrim} onClick={() => setDrawer(false)} aria-label="Dismiss assistant navigation" />}
+      <aside className={s.sidebar} id="assistant-navigation" data-open={drawer}>
+        <nav aria-label="Assistant tools" className={s.nav}>
+          <Link href="/home" onClick={() => { setActive(undefined); setDrawer(false); }} aria-current={pathname === "/home" ? "page" : undefined}><Plus size={19} />New Chat</Link>
+          {links.map(({ href, label, icon: Icon }) => <Link key={href} href={href} onClick={() => setDrawer(false)} aria-current={pathname === href ? "page" : undefined}><Icon size={18} />{label}</Link>)}
+          <button onClick={() => { setDrawer(false); connector("Email Assistant"); }}><Mail size={18} />Email Assistant</button>
+          <button onClick={() => { setDrawer(false); connector("Slack Assistant"); }}><MessageSquare size={18} />Slack Assistant</button>
+        </nav>
+        <section className={s.chats} aria-label="Chat history">
+          <header><h2>Chats</h2><button className={s.iconButton} aria-label="Search chats" onClick={() => setSearchChats(open => !open)}>{searchChats ? <X size={16} /> : <Search size={16} />}</button></header>
+          {searchChats && <input className={s.chatSearch} aria-label="Filter chat history" placeholder="Search chats" value={query} onChange={event => setQuery(event.target.value)} />}
+          {history.filter(row => row.question.toLowerCase().includes(searchChats ? query.toLowerCase() : "")).map(row =>
+            <Link key={row.id} href="/home" title={row.question} aria-current={active === row.id && pathname === "/home" ? "true" : undefined} onClick={() => { setActive(row.id); setDrawer(false); }}>{row.question}</Link>)}
+          {!history.length && <p>Saved questions appear here.</p>}
+        </section>
+        <button className={s.connect} onClick={() => { setDrawer(false); connector("Connectors"); }}><Layers size={18} />Connectors</button>
+      </aside>
+      <div className={s.main}>
+        <header className={s.toolbar}>
+          <button className={s.menuButton} aria-label="Assistant navigation" aria-expanded={drawer} aria-controls="assistant-navigation" onClick={() => setDrawer(open => !open)}><Menu size={20} /></button>
+          <div className={s.tools}>
+            <button className={s.iconButton} onClick={() => setPanel({ kind: "search" })} aria-label="Search meetings" title="Search meetings"><Search size={19} /></button>
+            <ThemeSwitch className={s.iconButton} />
+            <button className={s.iconButton} onClick={() => setPanel({ kind: "notifications" })} aria-label="Notifications" title="Notifications"><Bell size={19} />{unread && <i />}</button>
+            <details className={s.capture} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false; }}>
+              <summary className={s.primary} aria-label="Capture"><Video size={17} /><span>Capture</span><ChevronDown size={13} /></summary>
+              <div>{[["/meetings?add=1", "Add meeting"], ["/home/meeting-prep?schedule=1", "Schedule meeting"]].map(([href, title]) => <Link key={href} href={href} onClick={event => event.currentTarget.closest("details")?.removeAttribute("open")}>{title}</Link>)}</div>
+            </details>
+          </div>
+        </header>
+        <main className={s.scroll}>{children}</main>
+      </div>
+      {panel && <HomeDialogs panel={panel} meetings={meetings} unread={unread} open={setPanel} close={() => setPanel(null)} markRead={() => setRead(true)} notify={setNotice} />}
+      {notice && <p className={s.toast} role="status">{notice}</p>}
+    </div>
+  </Context.Provider>;
+}
