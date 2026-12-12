@@ -119,6 +119,7 @@ export function NotebookHeader({ showChannels, channelsOpen, search, assistant, 
       <div className={styles.headerActions}>
         <button className={styles.icon} onClick={search} aria-label="Find a meeting" title="Find a meeting"><Search size={19} /></button>
         <button className={styles.icon} onClick={assistant} aria-label="Toggle Ask Pip panel" title="Toggle Ask Pip panel"><PanelRight size={19} /></button>
+        <span className={styles.headerDivider} aria-hidden="true" />
         <button className={styles.icon} onClick={() => info("Meeting activity", latest ? `Your latest meeting is “${latest.title}”.` : "New meetings will appear here when you add them.")} aria-label="Notifications" title="Notifications"><Bell size={19} /></button>
         <details className={styles.capture} ref={capture}
           onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false; }}
@@ -182,13 +183,17 @@ export function FilterMenu({ meetings, filters, setFilters, open, toggle }: Filt
             <label>From<input type="date" max={filters.end || undefined} value={filters.start} onChange={event => setFilters({ ...filters, start: event.target.value })} /></label>
             <label>To<input type="date" min={filters.start || undefined} value={filters.end} onChange={event => setFilters({ ...filters, end: event.target.value })} /></label>
           </div> : <>
-            {(category === "host" || category === "participant") && <label className={styles.searchField}><Search size={16} /><input
-              placeholder={category === "host" ? "Search host" : "Search participants"}
-              aria-label={category === "host" ? "Search host" : "Search participants"}
-              value={query} onChange={event => setQuery(event.target.value)} /></label>}
+            {(category === "host" || category === "participant") && <div className={styles.filterSearch}>
+              <label className={styles.searchField}><Search size={16} /><input
+                placeholder={category === "host" ? "Search host" : "Search participants"}
+                aria-label={category === "host" ? "Search host" : "Search participants"}
+                value={query} onChange={event => setQuery(event.target.value)} /></label>
+              <button className={styles.clearFilters} disabled={!filters[category]}
+                onClick={() => setFilters({ ...filters, [category]: "" })}>Clear</button>
+            </div>}
             {choices.map(([value, label]) => <label className={styles.filterChoice} key={value}>
-              <input type="checkbox" checked={filters[category] === value}
-                onChange={event => setFilters({ ...filters, [category]: event.target.checked ? value : "" })} />{label}
+              <span>{label}</span><input type="checkbox" checked={filters[category] === value}
+                onChange={event => setFilters({ ...filters, [category]: event.target.checked ? value : "" })} />
             </label>)}
             {!choices.length && <p>No matches.</p>}
           </>}

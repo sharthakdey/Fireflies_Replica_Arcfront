@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowDownUp, ChevronRight, Inbox, Plus, Search, X } from "lucide-react";
+import { ArrowDownUp, ChevronRight, Inbox, MessageCircle, Plus, Search, X } from "lucide-react";
 import Link from "next/link";
 import { API_URL } from "../home/home-data";
 import NotebookAssistant from "./notebook-assistant";
@@ -217,24 +217,30 @@ export default function Notebook({ initialSearch, addOnOpen, initialShared }: { 
             <div className={styles.list} ref={list}>
               {load === "loading" ? <p className={styles.empty} role="status">Loading meetings…</p> :
                 load === "error" ? <div className={styles.empty} role="alert"><Inbox size={26} /><h2>Couldn’t load meetings</h2><button className={styles.secondary} onClick={() => setAttempt(value => value + 1)}>Try again</button></div> :
-                groups.length ? <>{groups.map(([key, group]) => (
+                groups.length ? <>{groups.map(([key, group], index) => (
                   <section className={styles.day} key={key} aria-label={group.label}>
-                    <h2><label><input type="checkbox" checked={group.meetings.every(meeting => selected.has(meeting.id))}
-                      onChange={event => select(group.meetings.map(meeting => meeting.id), event.target.checked)}
-                      aria-label={`Select ${group.label} meetings`} />{group.label}</label></h2>
+                    <header className={styles.dayHeader}>
+                      <h2><label><input type="checkbox" checked={group.meetings.every(meeting => selected.has(meeting.id))}
+                        onChange={event => select(group.meetings.map(meeting => meeting.id), event.target.checked)}
+                        aria-label={`Select ${group.label} meetings`} />{group.label}</label></h2>
+                      {index === 0 && <button onClick={() => info("Meeting feedback", "Meeting feedback is coming soon.")}><MessageCircle size={15} />Feedback</button>}
+                    </header>
                     {group.meetings.map(meeting => {
                       const label = meeting.source === "upload" || meeting.source === "voice_agent" ? SOURCES[meeting.source] : null;
                       return <div className={styles.card} key={meeting.id}>
                         {channels.length > 0 && <input type="checkbox" className={styles.cardCheck} checked={selected.has(meeting.id)} onChange={event => select([meeting.id], event.target.checked)} aria-label={`Select ${meeting.title}`} />}
                         <button className={styles.meeting} onClick={() => pick(meeting)}>
                           <span className={styles.avatar} data-source={meeting.source} aria-hidden="true">{(meeting.host_name.trim()[0] || "M").toUpperCase()}</span>
-                          <span className={styles.meetingCopy}><strong>{meeting.title}</strong><small>{meetingDetails(meeting)}</small></span>
-                          {label && <span className={styles.source}>{label}</span>}<ChevronRight size={17} className={styles.rowArrow} />
+                          <span className={styles.meetingCopy}>
+                            <strong><span>{meeting.title}</span><ChevronRight size={14} /></strong>
+                            <small>{meetingDetails(meeting)}</small>
+                          </span>
+                          {label && <span className={styles.source}>{label}</span>}
                         </button>
                       </div>;
                     })}
                   </section>
-                ))}<p className={styles.end}>End of this meeting list.</p></> :
+                ))}<p className={styles.end}>You’ve reached the end of your meetings.</p></> :
                 <div className={styles.empty}><Inbox size={26} /><h2>No meetings in this view</h2>
                   {query || Object.values(filters).some(Boolean) ? <button className={styles.secondary} onClick={() => { setQuery(""); setFilters(EMPTY_FILTERS); }}>Clear search and filters</button>
                     : view === "all" || (view === "mine" && !shared) ? <button className={styles.secondary} onClick={add}><Plus size={16} /> Add meeting</button> : null}</div>}
@@ -242,7 +248,8 @@ export default function Notebook({ initialSearch, addOnOpen, initialShared }: { 
           </main>
           {mobileAssistant && <button className={styles.assistantBackdrop} onClick={() => setMobileAssistant(false)} aria-label="Dismiss Ask Pip" />}
           <NotebookAssistant scope={scope} meetings={scoped} mobileOpen={mobileAssistant} desktopOpen={desktopAssistant}
-            close={() => { setDesktopAssistant(false); setMobileAssistant(false); }} pick={pick} />
+            close={() => { setDesktopAssistant(false); setMobileAssistant(false); }} pick={pick} addMeeting={add}
+            connect={() => info("Connect Slack and Gmail", "Slack and Gmail connections are coming soon.")} />
         </div>
       </div>
       {notice && <p className={styles.toast} role="status">{notice}</p>}

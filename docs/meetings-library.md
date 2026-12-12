@@ -27,3 +27,16 @@ The rail groups workspace navigation, tools and account controls. The sidebar li
 ### LLD — Low-level design
 
 On desktop, the rail and channel panel are 60 px and 273 px wide. The sidebar uses local Inter at 15 px, 44 px view rows, and theme-specific colors. The library keeps All Meetings as its default view. The rail reuses the app’s Settings and Ask Pip actions, links to Scheduler, and opens the Voice Agent Meetings view. Account and integration actions without connected services use the notebook’s existing info dialog.
+
+## Meeting list, filters and Ask Pip
+
+### HLD — High-level design
+
+Use the same typography and spacing for the meeting library and Ask Pip in both themes. The dated cards open the existing recap, and the two-column filter popover keeps the selected category visible alongside its options. Ask Pip uses the current notebook view and keeps its composer in reach while results scroll.
+
+### LLD — Low-level design
+
+1. Apply notebook-scoped theme colors and local Inter. Set the desktop list toolbar to 79 px and cards to 84 px, with smaller insets on phones.
+2. Keep the current filter state and category logic. Give the desktop popover up to 530 px and bind its clear buttons to the existing filter state.
+3. Use the existing Slack and Gmail assets, Scheduler route, and recap callbacks in Ask Pip. Wire the composer actions to the current Add meeting and connector dialogs.
+4. Check both themes, mobile fit, filter search and reset, recap navigation, and questions against saved notes in Chrome.
