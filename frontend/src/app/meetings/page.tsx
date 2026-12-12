@@ -2,9 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
-  Bell, CalendarDays, CheckSquare2, ChevronDown, CircleHelp, Clock3, FileText, Folder,
-  Home, Inbox, LayoutGrid, ListFilter, MessageCircleQuestion, MoreHorizontal, Plus, Search,
-  Settings2, Share2, Sparkles, SlidersHorizontal, Upload, Users,
+  Bell, CalendarDays, ChevronDown, CircleHelp, FileAudio, Folder, Home, Inbox,
+  LayoutGrid, ListFilter, MoreHorizontal, Plus, Search, Settings2, Share2,
+  Sparkles, SlidersHorizontal, Upload, Users,
 } from "lucide-react";
 
 type Participant = { id: number; name: string };
@@ -12,17 +12,22 @@ type Meeting = { id: number; title: string; meeting_date: string; duration_secon
 type Stats = { total_meetings: number; total_duration_seconds: number; total_participants: number };
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api";
-const formatDuration = (seconds: number) => `${Math.round(seconds / 60)} min`;
-const formatDate = (value: string) => new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric" }).format(new Date(value));
-const formatTime = (value: string) => new Intl.DateTimeFormat("en", { hour: "numeric", minute: "2-digit" }).format(new Date(value));
+const dateFormat = new Intl.DateTimeFormat("en", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+const timeFormat = new Intl.DateTimeFormat("en", { hour: "numeric", minute: "2-digit" });
+const initials = (name: string) => name.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase();
 
-function dateGroup(value: string) {
+function formatDuration(seconds: number) {
+  const minutes = Math.round(seconds / 60);
+  return minutes >= 60 ? `${Math.floor(minutes / 60)}h ${minutes % 60}m` : `${minutes}m`;
+}
+
+function dayLabel(value: string) {
   const date = new Date(value);
   const today = new Date();
   const difference = Math.floor((today.getTime() - date.getTime()) / 86_400_000);
   if (difference === 0) return "Today";
   if (difference === 1) return "Yesterday";
-  return formatDate(value);
+  return dateFormat.format(date);
 }
 
 export default function MeetingsPage() {
@@ -36,10 +41,10 @@ export default function MeetingsPage() {
 
   useEffect(() => {
     const controller = new AbortController();
+    const query = new URLSearchParams({ search, participant, sort });
     setLoading(true);
-    const params = new URLSearchParams({ search, participant, sort });
     Promise.all([
-      fetch(`${API_URL}/meetings?${params}`, { signal: controller.signal }).then((response) => response.json()),
+      fetch(`${API_URL}/meetings?${query}`, { signal: controller.signal }).then((response) => response.json()),
       fetch(`${API_URL}/dashboard/stats`, { signal: controller.signal }).then((response) => response.json()),
     ])
       .then(([meetingData, statsData]) => { setMeetings(meetingData); setStats(statsData); setError(""); })
@@ -48,51 +53,53 @@ export default function MeetingsPage() {
     return () => controller.abort();
   }, [search, participant, sort]);
 
-  const totalHours = useMemo(() => {
-    const minutes = Math.round(stats.total_duration_seconds / 60);
-    return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
-  }, [stats.total_duration_seconds]);
-
   const groupedMeetings = useMemo(() => meetings.reduce<Record<string, Meeting[]>>((groups, meeting) => {
-    const group = dateGroup(meeting.meeting_date);
-    groups[group] = [...(groups[group] ?? []), meeting];
+    const label = dayLabel(meeting.meeting_date);
+    groups[label] = [...(groups[label] ?? []), meeting];
     return groups;
   }, {}), [meetings]);
 
+  const capturedHours = `${Math.floor(stats.total_duration_seconds / 3600)}h ${Math.round(stats.total_duration_seconds / 60) % 60}m`;
+
   return (
-    <main className="app-shell">
-      <aside className="sidebar">
-        <div className="brand"><span className="brand-mark"><Sparkles size={15} strokeWidth={2.6} /></span><span>meetly</span></div>
-        <button className="workspace-switcher"><span className="workspace-avatar">S</span><span className="workspace-copy"><strong>Sharthak&apos;s workspace</strong><small>Personal workspace</small></span><ChevronDown size={14} /></button>
-        <nav className="nav-list" aria-label="Primary navigation">
-          <a className="nav-item" href="/meetings"><Home size={16} />Home</a>
-          <a className="nav-item active" href="/meetings"><Inbox size={16} />Meetings</a>
-          <a className="nav-item" href="/meetings"><MessageCircleQuestion size={16} />AskFred</a>
-          <div className="nav-label">Your meetings</div>
-          <a className="nav-item nested active-soft" href="/meetings"><span className="nav-dot purple-dot" />My meetings <span className="nav-count">{stats.total_meetings}</span></a>
-          <a className="nav-item nested" href="/meetings"><LayoutGrid size={15} />All meetings</a>
-          <a className="nav-item nested" href="/meetings"><Share2 size={15} />Shared with me</a>
-          <div className="nav-label channel-label"><span>Channels</span><button aria-label="Add channel"><Plus size={13} /></button></div>
-          <a className="nav-item nested muted" href="/meetings"><Folder size={15} />Product team</a>
-          <a className="nav-item nested muted" href="/meetings"><Folder size={15} />Customer calls</a>
+    <main className="fireflies-shell">
+      <aside className="ff-sidebar">
+        <div className="ff-brand"><span className="ff-brand-mark"><Sparkles size={14} /></span><span>meetly</span></div>
+        <button className="ff-workspace"><span className="ff-workspace-avatar">S</span><span><strong>Sharthak&apos;s workspace</strong><small>Personal workspace</small></span><ChevronDown size={14} /></button>
+
+        <nav className="ff-nav" aria-label="Workspace navigation">
+          <a className="ff-nav-item" href="/meetings"><Home size={16} />Home</a>
+          <a className="ff-nav-item active" href="/meetings"><Inbox size={16} />Meetings</a>
+          <a className="ff-nav-item" href="/meetings"><Sparkles size={16} />AskFred</a>
+          <a className="ff-nav-item" href="/meetings"><LayoutGrid size={16} />Analytics</a>
+          <div className="ff-nav-heading">Meetings</div>
+          <a className="ff-nav-item sub active-sub" href="/meetings"><span className="ff-purple-dot" />My meetings <em>{stats.total_meetings}</em></a>
+          <a className="ff-nav-item sub" href="/meetings"><Users size={15} />All meetings</a>
+          <a className="ff-nav-item sub" href="/meetings"><Share2 size={15} />Shared with me</a>
+          <a className="ff-nav-item sub" href="/meetings"><FileAudio size={15} />Voice Agent meetings</a>
+          <div className="ff-nav-heading ff-channel-heading"><span>Channels</span><button aria-label="Add channel"><Plus size={13} /></button></div>
+          <a className="ff-nav-item sub channel" href="/meetings"><Folder size={15} />Product team</a>
+          <a className="ff-nav-item sub channel" href="/meetings"><Folder size={15} />Customer calls</a>
         </nav>
-        <div className="sidebar-footer"><a className="nav-item" href="/meetings"><Settings2 size={16} />Settings</a><a className="nav-item" href="/meetings"><CircleHelp size={16} />Help center</a><div className="profile-card"><span className="profile-avatar">SD</span><span><strong>Sharthak Dey</strong><small>Free workspace</small></span><MoreHorizontal size={16} /></div></div>
+
+        <div className="ff-sidebar-bottom"><a className="ff-nav-item" href="/meetings"><Settings2 size={16} />Settings</a><a className="ff-nav-item" href="/meetings"><CircleHelp size={16} />Help center</a><div className="ff-user"><span>SD</span><div><strong>Sharthak Dey</strong><small>Free plan</small></div><MoreHorizontal size={16} /></div></div>
       </aside>
 
-      <section className="content">
-        <header className="topbar"><div className="topbar-search"><Search size={16} /><input aria-label="Global search" placeholder="Search meetings, transcripts, or ask Fred" /></div><div className="top-actions"><button className="top-icon" aria-label="Notifications"><Bell size={17} /></button><button className="top-avatar" aria-label="Open profile">SD</button></div></header>
-        <div className="page-content">
-          <div className="page-heading"><div><div className="breadcrumb"><Inbox size={13} /> Meetings <span>/</span> My meetings</div><h1>My meetings</h1><p className="subtitle">Your meeting notebook, organized and ready to revisit.</p></div><div className="heading-actions"><button className="secondary-button"><Upload size={15} />Upload</button><button className="primary-button"><Plus size={16} />New meeting</button></div></div>
-          <div className="saved-time-banner"><div className="saved-time-icon"><Clock3 size={17} /></div><div><strong>{totalHours} of conversation captured</strong><span>{stats.total_meetings} meetings across your workspace</span></div><button>View activity <span>→</span></button></div>
-          <div className="notebook-layout">
-            <section className="meetings-panel">
-              <div className="meeting-tabs"><button className="tab active">My meetings <span>{stats.total_meetings}</span></button><button className="tab">All meetings</button><button className="tab">Shared with me</button></div>
-              <div className="list-toolbar"><div className="meeting-count"><strong>{meetings.length} meetings</strong><span>Most recent activity</span></div><div className="toolbar-controls"><label className="compact-search"><Search size={14} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search this list" /></label><input className="participant-filter" value={participant} onChange={(event) => setParticipant(event.target.value)} placeholder="Participant" /><button className="filter-button"><SlidersHorizontal size={14} />Filters</button><label className="sort-control"><ListFilter size={14} /><select value={sort} onChange={(event) => setSort(event.target.value)}><option value="recent">Recent</option><option value="oldest">Oldest</option></select></label></div></div>
-              {error ? <div className="state error-state"><strong>Couldn&apos;t load meetings</strong><span>{error}</span></div> : loading ? <div className="state">Loading your meetings…</div> : meetings.length === 0 ? <div className="state"><strong>No meetings found</strong><span>Try changing your search or filters.</span></div> : <div className="meeting-groups">{Object.entries(groupedMeetings).map(([group, groupMeetings]) => <div className="meeting-group" key={group}><div className="group-heading"><CalendarDays size={14} /><span>{group}</span><div /></div>{groupMeetings.map((meeting) => <a className="meeting-row" href={`/meetings/${meeting.id}`} key={meeting.id}><div className="meeting-kind"><FileText size={16} /></div><div className="meeting-copy"><div className="meeting-title-line"><h3>{meeting.title}</h3><span className="meeting-status">Processed</span></div><p>{formatTime(meeting.meeting_date)} <span>·</span> {formatDuration(meeting.duration_seconds)} <span>·</span> {meeting.participants.length} participants</p><small>{meeting.summary}</small></div><div className="meeting-row-right"><div className="participant-stack">{meeting.participants.map((person, index) => <span key={person.id} style={{ zIndex: meeting.participants.length - index }} title={person.name}>{person.name.split(" ").map((part) => part[0]).join("")}</span>)}</div><button className="row-menu" aria-label={`More actions for ${meeting.title}`}><MoreHorizontal size={17} /></button></div></a>)}</div>)}</div>}
-            </section>
-            <aside className="askfred-card"><div className="askfred-heading"><div className="askfred-icon"><Sparkles size={16} /></div><div><strong>AskFred</strong><span>Ask anything about your meetings</span></div><button aria-label="AskFred options"><MoreHorizontal size={16} /></button></div><div className="askfred-body"><p>Get quick answers from your meeting library.</p><div className="suggestion-list"><button><CheckSquare2 size={14} />What are my open action items?</button><button><FileText size={14} />Summarize this week&apos;s meetings</button><button><Users size={14} />What topics came up recently?</button></div></div><div className="askfred-input"><input placeholder="Ask a question…" aria-label="AskFred question" /><Sparkles size={15} /></div></aside>
-          </div>
+      <section className="ff-main">
+        <header className="ff-topbar"><label className="ff-global-search"><Search size={16} /><input aria-label="Global search" placeholder="Search meetings or ask Fred" /></label><div className="ff-top-actions"><button className="ff-credit-button"><Sparkles size={14} />Get AI credits</button><button className="ff-invite-button"><Users size={14} />Invite teammates</button><button className="ff-bell" aria-label="Notifications"><Bell size={17} /></button><button className="ff-user-avatar" aria-label="Profile">SD</button></div></header>
+
+        <div className="ff-page">
+          <div className="ff-page-header"><div><div className="ff-breadcrumb"><Inbox size={13} /><span>Meetings</span><span>/</span><strong>My meetings</strong></div><h1>Meetings</h1><p>Review your recorded conversations, notes, and follow-ups.</p></div><div className="ff-header-actions"><button className="ff-outline-button"><Upload size={14} />Upload</button><button className="ff-primary-button"><Plus size={15} />New capture</button></div></div>
+
+          <div className="ff-saving-note"><span className="ff-saving-dot" /><strong>{capturedHours} captured</strong><span>across {stats.total_meetings} meetings in your workspace</span></div>
+
+          <div className="ff-view-tabs"><button className="selected">My meetings <span>{stats.total_meetings}</span></button><button>All meetings</button><button>Shared with me</button></div>
+          <div className="ff-list-header"><strong>{meetings.length} meetings</strong><div className="ff-list-actions"><label className="ff-list-search"><Search size={14} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search meetings" /></label><input className="ff-participant" value={participant} onChange={(event) => setParticipant(event.target.value)} placeholder="Participant" /><button className="ff-filter"><SlidersHorizontal size={14} />Filters</button><label className="ff-sort"><ListFilter size={14} /><select value={sort} onChange={(event) => setSort(event.target.value)}><option value="recent">Recent</option><option value="oldest">Oldest</option></select></label></div></div>
+
+          {error ? <div className="ff-empty"><strong>Couldn&apos;t load your meetings</strong><span>{error}</span></div> : loading ? <div className="ff-empty">Loading meetings…</div> : meetings.length === 0 ? <div className="ff-empty"><strong>No meetings found</strong><span>Try another search or filter.</span></div> : <div className="ff-meeting-list">{Object.entries(groupedMeetings).map(([label, group]) => <section className="ff-day-group" key={label}><div className="ff-day-heading"><CalendarDays size={14} /><strong>{label}</strong><span>{group.length} meeting{group.length === 1 ? "" : "s"}</span></div>{group.map((meeting) => <a className="ff-meeting-row" href={`/meetings/${meeting.id}`} key={meeting.id}><div className="ff-meeting-avatar">{initials(meeting.participants[0]?.name ?? meeting.title)}</div><div className="ff-meeting-details"><h2>{meeting.title}</h2><p>{meeting.participants[0]?.name ?? "Meetly workspace"} <span>·</span> {meeting.participants.length} participants</p></div><div className="ff-meeting-time"><strong>{timeFormat.format(new Date(meeting.meeting_date))}</strong><span>{formatDuration(meeting.duration_seconds)}</span></div><div className="ff-row-people">{meeting.participants.slice(0, 3).map((person) => <span key={person.id} title={person.name}>{initials(person.name)}</span>)}</div><button className="ff-row-menu" aria-label={`More actions for ${meeting.title}`}><MoreHorizontal size={17} /></button></a>)}</section>)}</div>}
         </div>
+
+        <div className="ff-ask-dock"><div className="ff-ask-icon"><Sparkles size={15} /></div><div><strong>AskFred</strong><span>Ask anything about your meetings</span></div><div className="ff-ask-suggestions"><button>What are my open action items?</button><button>Summarize this week</button></div><button className="ff-ask-open">Open AskFred <span>→</span></button></div>
       </section>
     </main>
   );
