@@ -9,6 +9,7 @@ import ThemeSwitch from "../workspace-theme";
 import { API_URL } from "./home-data";
 import type { Meeting, Panel } from "./home-data";
 import { HomeDialogs } from "./home-dialogs";
+import briefStyles from "./daily-brief/brief.module.css";
 import s from "./home.module.css";
 import chatStyles from "./chat.module.css";
 
@@ -155,7 +156,7 @@ export default function AssistantShell({ children }: { children: ReactNode }) {
           <button className={s.connect} onClick={() => { setDrawer(false); connector("Connectors"); }}><Layers size={17} />Connectors</button>
         </div>
       </aside>
-      <div className={`${s.main} ${chatStyles.canvas}`} data-chat={pathname === "/home"}>
+      <div className={`${s.main} ${chatStyles.canvas} ${pathname === "/home/daily-brief" ? briefStyles.canvas : ""}`} data-chat={pathname === "/home"}>
         <header className={`${s.toolbar} ${chatStyles.toolbar}`}>
           <button className={s.menuButton} aria-label="Assistant navigation" aria-expanded={drawer} aria-controls="assistant-navigation" onClick={() => setDrawer(open => !open)}><Menu size={20} /></button>
           <div className={`${s.tools} ${chatStyles.actions}`}>

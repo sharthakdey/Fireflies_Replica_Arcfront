@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, ArrowUp, CalendarCheck, CalendarDays, CalendarPlus, ChevronRight, Copy, FileText, Layers, Plus, Rss, Share, ThumbsDown, ThumbsUp, Video } from "lucide-react";
+import { ArrowRight, ArrowUp, CalendarCheck, CalendarDays, CalendarPlus, ChevronDown, ChevronRight, Copy, FileText, Layers, PenLine, Plus, Rss, Share, ThumbsDown, ThumbsUp, Video } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -11,7 +11,8 @@ import type { Meeting } from "./home-data";
 import { WorkspaceDialog } from "./home-dialogs";
 import { greeting, useWorkspace } from "./home-shell";
 import { localDate } from "../meetings/notebook-data";
-import { BrandMarks } from "./chat-brands";
+import { BrandMarks, brands } from "./chat-brands";
+import briefStyles from "./daily-brief/brief.module.css";
 import chatStyles from "./chat.module.css";
 import s from "./home.module.css";
 
@@ -139,10 +140,13 @@ function ChatReply({ question, text, meetings }: { question: string; text: strin
   </article>;
 }
 
+const briefPeriods: Record<string, string> = { "0": "Today", "1": "Yesterday", "6": "Last 7 days" };
+
 export function DailyBrief() {
   const { meetings, state, connector } = useWorkspace();
   const [period, setPeriod] = useState("0");
   const [question, setQuestion] = useState("");
+  const periodPicker = useRef<HTMLSelectElement>(null);
   const now = new Date();
   const start = new Date(now);
   start.setDate(now.getDate() - Number(period));
@@ -153,18 +157,37 @@ export function DailyBrief() {
     const day = localDate(date);
     return day >= from && day <= to && date <= now && meeting.summary.trim();
   });
-  return <div className={s.toolPage}>
-    <ToolTitle icon={Rss} title="Daily Brief" />
-    <div className={s.toolHeader}><span><Rss size={22} /></span><label>Brief period<select aria-label="Brief period" value={period} onChange={event => { setPeriod(event.target.value); setQuestion(""); }}>
-      <option value="0">Today</option><option value="1">Yesterday</option><option value="6">Last 7 days</option>
-    </select></label></div>
-    <div className={s.toolContent}><MeetingStatus />
-      {state === "ready" && (entries.length ? <Feed meetings={entries} summaries /> : <Empty icon={FileText} title="No brief for this period" description="Choose another period or add a meeting summary.">
-        <Link className={s.secondary} href="/meetings">Browse meetings</Link><button className={s.secondary} onClick={() => connector("Connectors")}>Connectors</button>
-      </Empty>)}
+  return <div className={briefStyles.page}>
+    <h1 className={briefStyles.badge}><span className={briefStyles.rss}><Rss size={16} /></span>Daily Brief</h1>
+    <header className={briefStyles.header}>
+      <span className={briefStyles.rss}><Rss size={18} /></span>
+      <div>
+        <h2>Daily Brief</h2>
+        <div className={briefStyles.period}>
+          <span aria-hidden="true">{briefPeriods[period]}<ChevronDown size={14} /></span>
+          <select ref={periodPicker} aria-label="Brief period" value={period}
+            onChange={event => { setPeriod(event.target.value); setQuestion(""); }}>
+            {Object.entries(briefPeriods).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </div>
+      </div>
+      <button className={briefStyles.edit} aria-label="Edit brief period" title="Edit brief period"
+        onClick={() => { periodPicker.current?.focus(); periodPicker.current?.showPicker?.(); }}><PenLine size={18} /></button>
+    </header>
+    <div className={briefStyles.content}><MeetingStatus />
+      {state === "ready" && (entries.length ? <Feed meetings={entries} summaries /> : <section className={briefStyles.empty}>
+        <span><FileText size={22} /></span>
+        <h2>{period === "0" ? "No daily brief yet" : "No brief for this period"}</h2>
+        <p>Connect Slack and email for context beyond meetings</p>
+        <div className={briefStyles.connectors}>
+          {(["Slack", "Gmail"] as const).map(name => <button key={name} onClick={() => connector(name)}>
+            <img src={brands[name]} width={20} height={20} alt="" />Connect {name}
+          </button>)}
+        </div>
+      </section>)}
       {question && <Answers question={question} meetings={entries} />}
     </div>
-    <div className={s.bottom}><Composer label="Ask about this brief" submit={setQuestion} /></div>
+    <div className={briefStyles.bottom}><Composer label="Ask about this brief" submit={setQuestion} /></div>
   </div>;
 }
 

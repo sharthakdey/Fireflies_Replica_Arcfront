@@ -1,0 +1,94 @@
+.canvas {
+  --brief-badge: #fff;
+  --brief-icon: #f3f0ff;
+  --brief-icon-ink: #6350c4;
+  --brief-rss: #e8eeff;
+  --brief-rss-ink: #4759c4;
+  --brief-disabled: #ded9fb;
+  background: var(--app-bg);
+}
+
+:global(html[data-workspace-theme="dark"]) .canvas {
+  --app-bg: #131314;
+  --app-raised: #19191a;
+  --app-line: #2a2a2b;
+  --app-ink: #f4f4f5;
+  --app-muted: #aeaeb2;
+  --brief-badge: #181819;
+  --brief-icon: #17152e;
+  --brief-icon-ink: #8d7ee6;
+  --brief-rss: linear-gradient(180deg, #5574bc, #392453 73%, #270e39);
+  --brief-rss-ink: #fff;
+  --brief-disabled: #2c2659;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  width: min(784px, calc(100% - 40px));
+  min-height: 100%;
+  margin: 0 auto;
+  padding-top: 19px;
+  color: var(--app-ink);
+  font: 400 15px/22px "Meetly Sidebar Inter", Inter, sans-serif;
+}
+
+.page .badge {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: 7px;
+  min-height: 46px;
+  padding: 7px 17px 7px 9px;
+  border: 1px solid var(--app-line);
+  border-radius: 24px;
+  background: var(--brief-badge);
+  font-size: 15px;
+  font-weight: 550;
+}
+
+.rss { display: grid; place-items: center; flex-shrink: 0; background: var(--brief-rss); color: var(--brief-rss-ink); }
+.badge .rss { width: 26px; height: 26px; border-radius: 50%; }
+.header { display: flex; align-items: center; gap: 17px; min-height: 49px; margin-top: 39px; }
+.header > .rss { width: 44px; height: 44px; border-radius: 9px; align-self: end; }
+.header h2 { font-size: 17px; line-height: 23px; font-weight: 600; letter-spacing: -.02em; }
+.period { position: relative; display: inline-block; margin-top: 3px; color: var(--app-muted); }
+.period span { display: flex; align-items: center; gap: 5px; }
+.period select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.period:focus-within { outline: 2px solid var(--app-focus); outline-offset: 3px; border-radius: 3px; }
+
+.page :is(.edit, .connectors button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--app-line);
+  border-radius: 5px;
+  background: var(--app-raised);
+  color: var(--app-muted);
+}
+
+.page :is(.edit, .connectors button):hover { color: var(--app-ink); border-color: var(--app-muted); }
+.edit { align-self: start; width: 39px; height: 39px; margin-left: auto; }
+.content { flex: 1; margin-top: 24px; }
+.content > :is(div, section) + section { margin-top: 16px; }
+.empty { display: grid; justify-items: center; padding: clamp(30px, 8.5vh, 63px) 0 22px; text-align: center; }
+.empty > span {
+  display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 27px;
+  border-radius: 9px; background: var(--brief-icon); color: var(--brief-icon-ink);
+}
+.empty h2 { font-size: 21px; line-height: 28px; font-weight: 500; letter-spacing: -.022em; }
+.page .empty p { margin-top: 10px; color: var(--app-muted); }
+.connectors { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 35px; }
+.connectors button { gap: 10px; min-height: 44px; padding: 7px 19px; white-space: nowrap; }
+.connectors img { object-fit: contain; }
+
+.bottom { position: sticky; bottom: 0; padding-bottom: 10px; background: var(--app-bg); }
+.bottom form { min-height: 58px; padding: 9px 10px 9px 14px; }
+.page .bottom form button:disabled { background: var(--brief-disabled); border-color: var(--brief-disabled); opacity: 1; }
+
+@media (max-width: 740px) {
+  .page { width: calc(100% - 24px); font-size: 14px; }
+  .header { margin-top: 24px; }
+  .empty h2 { font-size: 19px; }
+  .connectors { margin-top: 22px; }
+}

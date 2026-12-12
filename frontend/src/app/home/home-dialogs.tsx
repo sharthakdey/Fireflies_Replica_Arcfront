@@ -11,6 +11,7 @@ import type { Brand } from "./chat-brands";
 
 const connectorMarks: Record<string, Brand[]> = {
   Gmail: ["Gmail"],
+  Slack: ["Slack"],
   "Email Assistant": ["Gmail"],
   "Slack Assistant": ["Slack"],
   "Connect your tools": ["Ashby", "Google Sheets", "Asana"],

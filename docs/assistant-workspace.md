@@ -33,3 +33,13 @@ The assistant toolbar uses a 14 px desktop edge inset, a 120 × 34 px Capture co
 The toolbar search opens a top-aligned modal in both themes. It starts with the latest meeting and uses the existing title, summary and participant matching when you type. The modal uses a 676 px maximum width and 12 px minimum side gutters. Clicking a result opens the existing recap preview.
 
 Connector marks use the Google Sheets asset published by Google and the Ashby and Asana assets from the public Fireflies integrations catalog. The circular Zoom camera uses [Streamline's Zoom mark](https://plainicons.com/icons/streamline-logos/zoom-logo-2-solid) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with a blue fill and white camera.
+
+## Daily Brief layout
+
+### HLD — High-level design
+
+Daily Brief uses a centered column for the selected period, the brief or empty state, and a sticky follow-up composer. The Slack and Gmail buttons open the existing connector previews.
+
+### LLD — Low-level design
+
+The page uses a 784 px maximum content width, a 58 px composer and local Inter. The dark canvas uses the reference’s `#131314` color. A native date-range selector powers both the period label and the pencil button. The existing meeting cache and filtering supply the summaries and follow-up answers.
