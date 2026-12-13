@@ -66,9 +66,20 @@ def save_meeting(db: Session, draft: MeetingDraft) -> NotebookMeeting:
         summary=draft.summary,
         participants=people,
     )
-    details = NotebookMetadata(meeting=meeting, host_name=DEMO_HOST, source="manual", visibility=draft.visibility)
-    db.add(details)
+    db.add(meeting)
+    db.flush()  # get meeting.id before inserting notebook row
+    # Use upsert so retries / duplicate calls never crash
+    nb_stmt = insert(NotebookMetadata).values(
+        meeting_id=meeting.id,
+        host_name=DEMO_HOST,
+        source="manual",
+        visibility=draft.visibility,
+    ).on_conflict_do_nothing(index_elements=[NotebookMetadata.meeting_id])
+    db.execute(nb_stmt)
     db.flush()
+    # reload with relationship
+    db.refresh(meeting)
+    details = db.scalar(select(NotebookMetadata).where(NotebookMetadata.meeting_id == meeting.id))
     result = notebook_meeting(meeting, details)
     db.commit()
     return result
