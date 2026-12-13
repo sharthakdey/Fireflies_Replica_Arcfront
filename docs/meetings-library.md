@@ -36,7 +36,7 @@ Use the same typography and spacing for the meeting library and Ask Pip in both 
 
 ### LLD — Low-level design
 
-1. Apply notebook-scoped theme colors and local Inter. Set the desktop list toolbar to 79 px and cards to 84 px, with smaller insets on phones.
+1. Apply notebook-scoped theme colors and local Inter. Meeting dates, titles and metadata use 14 px text at weight 400 with a 20 px line height and `#d1d1d6` text in dark mode. Cards are 68 px tall with a subdued 1 px border and smaller insets on phones.
 2. Keep the current filter state and category logic. Give the desktop popover up to 530 px and bind its clear buttons to the existing filter state.
 3. Use the existing Slack and Gmail assets, Scheduler route, and recap callbacks in Ask Pip. Wire the composer actions to the current Add meeting and connector dialogs.
 4. Check both themes, mobile fit, filter search and reset, recap navigation, and questions against saved notes in Chrome.
