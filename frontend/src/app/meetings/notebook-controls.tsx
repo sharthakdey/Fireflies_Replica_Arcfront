@@ -158,7 +158,7 @@ export function FilterMenu({ meetings, filters, setFilters, open, toggle }: Filt
   const [category, setCategory] = useState<Category>("host");
   const [query, setQuery] = useState("");
   const count = Object.values(filters).filter(Boolean).length;
-  const names = (items: string[]) => Array.from(new Set(items)).sort().map(name => [name, name]);
+  const names = (items: (string | null | undefined)[]) => Array.from(new Set(items.filter((n): n is string => !!n))).sort().map(name => [name, name]);
   const options = {
     host: names(meetings.map(meeting => meeting.host_name)),
     participant: names(meetings.flatMap(meeting => meeting.participants.map(person => person.name))),

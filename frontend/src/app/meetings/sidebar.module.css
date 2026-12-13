@@ -23,17 +23,23 @@
   --channel-hash: #ad3a85;
   min-height: 0;
   border-right: 1px solid var(--sidebar-line);
-  font: 400 15px/22px "Meetly Sidebar Inter", Inter, sans-serif;
-  letter-spacing: -.006em;
+  font-family: var(--fontFamily-secondary);
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 20px;
+  letter-spacing: var(--letterSpacing-5);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 :global(html[data-workspace-theme="dark"]) :is(.rail, .channels) {
   --rail-bg: #0e0e0e;
   --channels-bg: #131314;
   --sidebar-line: #292929;
-  --sidebar-text: #b9bac2;
+  --sidebar-text: rgb(209, 209, 214);
   --sidebar-icon: #a9a9ad;
-  --sidebar-title: #ebedf2;
+  --sidebar-title: rgb(209, 209, 214);
   --sidebar-field: #19191a;
   --sidebar-button: #19191a;
   --rail-selected: #272727;
@@ -98,7 +104,7 @@
 .badge { border-radius: 5px; padding: 2px 7px; background: var(--upload-bg); color: var(--upload-text); font-size: 12px; line-height: 17px; }
 
 .channelList { padding: 21px 13px 24px 14px; border-top: 1px solid var(--sidebar-line); }
-.channelList h2 { padding-left: 13px; font-size: 15px; font-weight: 400; }
+.channelList h2 { padding-left: 13px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--sidebar-title); }
 .personal { margin-top: 9px; }
 .channelEmpty { display: grid; justify-items: center; gap: 17px; padding: 17px 5px 0; text-align: center; }
 .channelEmpty svg { color: var(--channel-hash); stroke-width: 1.5; }

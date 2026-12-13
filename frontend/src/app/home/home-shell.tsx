@@ -13,7 +13,7 @@ import briefStyles from "./daily-brief/brief.module.css";
 import s from "./home.module.css";
 import chatStyles from "./chat.module.css";
 
-type Chat = { id: string; question: string; followUps?: string[] };
+type Chat = { id: string; question: string; answer?: string; loading?: boolean; followUps?: { question: string; answer?: string; loading?: boolean }[] };
 const greeting = /^(hi|hey|hello|good (morning|afternoon|evening))[!.\s]*$/i;
 type Workspace = {
   meetings: Meeting[]; state: "loading" | "ready" | "error"; reload: () => void;
@@ -88,13 +88,77 @@ export default function AssistantShell({ children }: { children: ReactNode }) {
 
   function ask(question: string) {
     const current = history.find(row => row.id === active);
-    const chat = current
-      ? { ...current, followUps: [...(current.followUps ?? []), question] }
-      : { id: crypto.randomUUID(), question };
-    const next = [chat, ...history.filter(row => row.id !== chat.id)].slice(0, 24);
-    setHistory(next);
-    setActive(chat.id);
-    try { localStorage.setItem("meetly-chats", JSON.stringify(next)); } catch {}
+
+    if (current) {
+      // Add follow-up with loading state
+      const updated: Chat = {
+        ...current,
+        followUps: [...(current.followUps ?? []), { question, loading: true }],
+      };
+      const next = [updated, ...history.filter(r => r.id !== current.id)].slice(0, 24);
+      setHistory(next);
+      setActive(updated.id);
+      try { localStorage.setItem("meetly-chats", JSON.stringify(next)); } catch {}
+
+      // Call AI
+      const fIdx = updated.followUps!.length - 1;
+      fetch(`${API_URL}/ai/chat`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question, meeting_ids: [] }),
+      })
+        .then(r => r.ok ? r.json() : r.json().then(e => Promise.reject(e?.detail || "AI error")))
+        .then(data => {
+          setHistory(prev => {
+            const chat = prev.find(r => r.id === updated.id);
+            if (!chat) return prev;
+            const fus = [...(chat.followUps ?? [])];
+            fus[fIdx] = { question, answer: data.answer };
+            const updated2 = { ...chat, followUps: fus };
+            const next2 = [updated2, ...prev.filter(r => r.id !== updated2.id)];
+            try { localStorage.setItem("meetly-chats", JSON.stringify(next2)); } catch {}
+            return next2;
+          });
+        })
+        .catch(err => {
+          setHistory(prev => {
+            const chat = prev.find(r => r.id === updated.id);
+            if (!chat) return prev;
+            const fus = [...(chat.followUps ?? [])];
+            fus[fIdx] = { question, answer: `⚠️ ${typeof err === "string" ? err : "AI request failed. Check GROQ_API_KEY in backend/.env"}` };
+            const updated2 = { ...chat, followUps: fus };
+            return [updated2, ...prev.filter(r => r.id !== updated2.id)];
+          });
+        });
+    } else {
+      // New chat
+      const chat: Chat = { id: crypto.randomUUID(), question, loading: true };
+      const next = [chat, ...history].slice(0, 24);
+      setHistory(next);
+      setActive(chat.id);
+      try { localStorage.setItem("meetly-chats", JSON.stringify(next)); } catch {}
+
+      fetch(`${API_URL}/ai/chat`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question, meeting_ids: [] }),
+      })
+        .then(r => r.ok ? r.json() : r.json().then(e => Promise.reject(e?.detail || "AI error")))
+        .then(data => {
+          setHistory(prev => {
+            const updated = { ...chat, loading: false, answer: data.answer };
+            const next2 = [updated, ...prev.filter(r => r.id !== chat.id)];
+            try { localStorage.setItem("meetly-chats", JSON.stringify(next2)); } catch {}
+            return next2;
+          });
+        })
+        .catch(err => {
+          setHistory(prev => {
+            const updated = { ...chat, loading: false, answer: `⚠️ ${typeof err === "string" ? err : "AI request failed. Check GROQ_API_KEY in backend/.env"}` };
+            return [updated, ...prev.filter(r => r.id !== chat.id)];
+          });
+        });
+    }
   }
   const connector = (title: string) => setPanel({ kind: "preview", title, description: "This connector is planned. You can search and review meeting notes in this workspace today." });
   const value = {

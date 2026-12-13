@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { ArrowDownUp, ChevronRight, Inbox, MessageCircle, Plus, Search, X } from "lucide-react";
 import Link from "next/link";
 import { API_URL } from "../home/home-data";
 import NotebookAssistant from "./notebook-assistant";
 import { Channels, FilterMenu, NotebookHeader, WorkspaceRail } from "./notebook-controls";
-import { AddMeetingDialog, AssignDialog, ChannelDialog, NotebookDialog, RecapDialog } from "./notebook-dialogs";
+import { AddMeetingDialog, AssignDialog, ChannelDialog, DeleteMeetingDialog, EditMeetingDialog, NotebookDialog, RecapDialog } from "./notebook-dialogs";
 import { datesGrouped, EMPTY_FILTERS, filterMeetings, inView, LIBRARY_VIEWS, meetingDetails, SOURCES } from "./notebook-data";
 import type { Channel, Filters, NotebookMeeting, View } from "./notebook-data";
 import styles from "./notebook.module.css";
@@ -14,12 +15,15 @@ import styles from "./notebook.module.css";
 type Panel =
   | { kind: "add" | "channel" | "assign" }
   | { kind: "recap"; meeting: NotebookMeeting }
+  | { kind: "edit"; meeting: NotebookMeeting }
+  | { kind: "delete"; meeting: NotebookMeeting }
   | { kind: "info"; title: string; message: string };
 
 const channelKey = "meetly-personal-channels";
 const compactAssistant = "(max-width: 1050px)";
 
 export default function Notebook({ initialSearch, addOnOpen, initialShared }: { initialSearch: string; addOnOpen: boolean; initialShared: boolean }) {
+  const router = useRouter();
   const [meetings, setMeetings] = useState<NotebookMeeting[]>([]);
   const [load, setLoad] = useState<"loading" | "ready" | "error">("loading");
   const [attempt, setAttempt] = useState(0);
@@ -227,16 +231,25 @@ export default function Notebook({ initialSearch, addOnOpen, initialShared }: { 
                     </header>
                     {group.meetings.map(meeting => {
                       const label = meeting.source === "upload" || meeting.source === "voice_agent" ? SOURCES[meeting.source] : null;
-                      return <div className={styles.card} key={meeting.id}>
+                      return <div className={styles.card} key={meeting.id} style={{ position: "relative" }}>
                         {channels.length > 0 && <input type="checkbox" className={styles.cardCheck} checked={selected.has(meeting.id)} onChange={event => select([meeting.id], event.target.checked)} aria-label={`Select ${meeting.title}`} />}
-                        <button className={styles.meeting} onClick={() => pick(meeting)}>
-                          <span className={styles.avatar} data-source={meeting.source} aria-hidden="true">{(meeting.host_name.trim()[0] || "M").toUpperCase()}</span>
+                        <button className={styles.meeting} onClick={() => router.push(`/meetings/${meeting.id}`)}>
+                          <span className={styles.avatar} data-source={meeting.source} aria-hidden="true">{((meeting.host_name ?? "").trim()[0] || "M").toUpperCase()}</span>
                           <span className={styles.meetingCopy}>
                             <strong><span>{meeting.title}</span><ChevronRight size={14} /></strong>
                             <small>{meetingDetails(meeting)}</small>
                           </span>
                           {label && <span className={styles.source}>{label}</span>}
                         </button>
+                        {/* edit / delete quick actions */}
+                        <div style={{ display: "flex", gap: 2, padding: "0 8px", flexShrink: 0 }}>
+                          <button title="Edit meeting" onClick={() => setPanel({ kind: "edit", meeting })} style={{ display: "grid", placeItems: "center", width: 30, height: 30, border: 0, borderRadius: 6, background: "transparent", color: "var(--muted)", cursor: "pointer" }}>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                          </button>
+                          <button title="Delete meeting" onClick={() => setPanel({ kind: "delete", meeting })} style={{ display: "grid", placeItems: "center", width: 30, height: 30, border: 0, borderRadius: 6, background: "transparent", color: "var(--muted)", cursor: "pointer" }}>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+                          </button>
+                        </div>
                       </div>;
                     })}
                   </section>
@@ -257,6 +270,22 @@ export default function Notebook({ initialSearch, addOnOpen, initialShared }: { 
       {panel?.kind === "channel" && <ChannelDialog close={close} create={createChannel} />}
       {panel?.kind === "assign" && <AssignDialog close={close} channels={channels} assign={assignChannel} />}
       {panel?.kind === "recap" && <RecapDialog close={close} meeting={panel.meeting} />}
+      {panel?.kind === "edit" && <EditMeetingDialog
+        meeting={panel.meeting}
+        close={close}
+        saved={updated => {
+          setMeetings(prev => prev.map(m => m.id === updated.id ? updated : m));
+          setNotice(`"${updated.title}" updated.`);
+        }}
+      />}
+      {panel?.kind === "delete" && <DeleteMeetingDialog
+        meeting={panel.meeting}
+        close={close}
+        deleted={id => {
+          setMeetings(prev => prev.filter(m => m.id !== id));
+          setNotice("Meeting deleted.");
+        }}
+      />}
       {panel?.kind === "info" && <NotebookDialog title={panel.title} close={close}>
         <p className={styles.recapMeta}>{panel.message}</p>{panel.title === "Workspace settings" && <Link href="/home" className={styles.textLink}>Open Home</Link>}
       </NotebookDialog>}
