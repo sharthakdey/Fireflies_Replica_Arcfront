@@ -6,6 +6,7 @@ import { Check, FileText, Plus, Sparkles, Trash2, Upload, Users, X } from "lucid
 import { API_URL } from "../home/home-data";
 import { defaultMeetingTime, meetingDetails, SOURCES, VISIBILITIES } from "./notebook-data";
 import type { Channel, NotebookMeeting } from "./notebook-data";
+import { extractTranscriptFile, transcriptFileTypes } from "./transcript-file";
 import styles from "./notebook.module.css";
 
 /* ── Base dialog wrapper ──────────────────────────────────────────────────── */
@@ -70,16 +71,25 @@ function parseTranscript(raw: string) {
 const inp: React.CSSProperties = { width: "100%", minWidth: 0, padding: "7px 9px", border: "1px solid var(--line)", borderRadius: 6, background: "var(--app-raised)", color: "var(--ink)", fontSize: 13, lineHeight: "20px", fontFamily: "inherit" };
 const tagStyle: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: 5, padding: "3px 8px", borderRadius: 20, background: "var(--tint)", color: "var(--violet)", fontSize: 12, lineHeight: "18px" };
 const tagBtn: React.CSSProperties = { display: "grid", placeItems: "center", padding: 0, border: 0, background: "transparent", color: "var(--violet)", cursor: "pointer" };
+// The existing AI endpoint analyzes only the first 12,000 characters.
+const analysisTextLimit = 12_000;
 
 /* ── Add Meeting Dialog ───────────────────────────────────────────────────── */
-export function AddMeetingDialog({ close, saved }: { close: () => void; saved: (m: NotebookMeeting) => void }) {
-  const [tab, setTab] = useState<"form" | "paste">("form");
+export function AddMeetingDialog({ close, saved, startWithTranscript = false }: {
+  close: () => void;
+  saved: (m: NotebookMeeting) => void;
+  startWithTranscript?: boolean;
+}) {
+  const [tab, setTab] = useState<"form" | "paste">(startWithTranscript ? "paste" : "form");
   const [saving, setSaving] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [fileName, setFileName] = useState("");
   const [error, setError] = useState("");
   const [pastedText, setPastedText] = useState("");
   const [parsedLines, setParsedLines] = useState<ReturnType<typeof parseTranscript>>([]);
   const [aiResult, setAiResult] = useState<any>(null);
+  const busy = saving || analyzing || uploading;
 
   // Form field refs for pre-filling after AI analysis
   const titleRef = useRef<HTMLInputElement>(null);
@@ -91,8 +101,22 @@ export function AddMeetingDialog({ close, saved }: { close: () => void; saved: (
     setAiResult(null); // clear previous AI result when text changes
   }
 
+  async function readUpload(file?: File) {
+    if (!file) return;
+    setUploading(true);
+    setError("");
+    try {
+      handlePaste(await extractTranscriptFile(file));
+      setFileName(file.name);
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Could not read the transcript file.");
+    } finally {
+      setUploading(false);
+    }
+  }
+
   async function analyzeWithAI() {
-    if (!pastedText.trim()) return;
+    if (!pastedText.trim() || busy) return;
     setAnalyzing(true);
     setError("");
     try {
@@ -110,8 +134,9 @@ export function AddMeetingDialog({ close, saved }: { close: () => void; saved: (
       // Pre-fill form fields
       if (titleRef.current && result.title) titleRef.current.value = result.title;
       if (summaryRef.current && result.summary) summaryRef.current.value = result.summary;
-      // Use AI-parsed transcript lines if available, else fall back to local parser
-      if (result.transcript_lines?.length) setParsedLines(result.transcript_lines);
+      if (pastedText.length <= analysisTextLimit && result.transcript_lines?.length) {
+        setParsedLines(result.transcript_lines);
+      }
     } catch (e: any) {
       setError(e.message || "AI analysis failed. Check your GROQ_API_KEY.");
     } finally {
@@ -121,6 +146,7 @@ export function AddMeetingDialog({ close, saved }: { close: () => void; saved: (
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (busy) return;
     const data = new FormData(e.currentTarget);
     const title = String(data.get("title") ?? "").trim();
     const names = aiResult?.participants?.length
@@ -175,13 +201,13 @@ export function AddMeetingDialog({ close, saved }: { close: () => void; saved: (
   }
 
   return (
-    <NotebookDialog title="Add meeting" close={saving || analyzing ? undefined : close}>
+    <NotebookDialog title="Add meeting" close={busy ? undefined : close}>
       {/* Tab row */}
       <div style={{ display: "flex", gap: 0, marginBottom: 16, borderBottom: "1px solid var(--line)" }}>
         {(["form", "paste"] as const).map(t => (
-          <button key={t} type="button" onClick={() => setTab(t)} style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 14px", border: 0, borderBottom: tab === t ? "2px solid var(--violet)" : "2px solid transparent", background: "transparent", color: tab === t ? "var(--violet)" : "var(--muted)", fontWeight: tab === t ? 600 : 400, fontSize: 13, cursor: "pointer" }}>
+          <button key={t} type="button" disabled={busy} onClick={() => setTab(t)} style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 14px", border: 0, borderBottom: tab === t ? "2px solid var(--violet)" : "2px solid transparent", background: "transparent", color: tab === t ? "var(--violet)" : "var(--muted)", fontWeight: tab === t ? 600 : 400, fontSize: 13, cursor: "pointer" }}>
             {t === "form" ? <FileText size={14} /> : <Upload size={14} />}
-            {t === "form" ? "Details" : "Paste transcript"}
+            {t === "form" ? "Details" : "Transcript"}
           </button>
         ))}
       </div>
@@ -200,21 +226,40 @@ export function AddMeetingDialog({ close, saved }: { close: () => void; saved: (
 
         {tab === "paste" && (
           <div style={{ display: "grid", gap: 8 }}>
+            <label>
+              Upload transcript file
+              <input type="file" accept={transcriptFileTypes} disabled={busy} aria-describedby="transcript-upload-formats"
+                onChange={event => {
+                  const file = event.currentTarget.files?.[0];
+                  event.currentTarget.value = "";
+                  void readUpload(file);
+                }} />
+            </label>
+            <p id="transcript-upload-formats" className={styles.recapMeta}>
+              Text-based PDF, Word (.docx), TXT, Markdown, CSV, TSV, LOG, SRT, VTT or JSON. Up to 10 MB.
+            </p>
+            {(uploading || fileName) && <p className={styles.recapMeta} role="status">
+              {uploading ? "Extracting text…" : `Text loaded from ${fileName}. Review it below, then select Analyze with AI.`}
+            </p>}
             <label style={{ display: "grid", gap: 6, color: "var(--ink)", fontSize: 13, fontWeight: 500 }}>
-              Paste transcript
+              Transcript text
               <textarea
                 rows={7}
                 style={{ ...inp, resize: "vertical", fontFamily: "monospace", fontSize: 12 }}
                 placeholder={"Paste your transcript here:\n\n[00:00] Alex: Hello everyone...\nAlex: Hello everyone...\n\nThen click 'Analyze with AI' to auto-fill everything."}
                 value={pastedText}
-                onChange={e => handlePaste(e.target.value)}
+                disabled={busy}
+                onChange={e => { setFileName(""); setError(""); handlePaste(e.target.value); }}
               />
             </label>
+            {pastedText.length > analysisTextLimit && <p className={styles.recapMeta}>
+              AI analyzes the first 12,000 characters. Saving keeps the full transcript.
+            </p>}
             <button
               type="button"
               onClick={analyzeWithAI}
-              disabled={!pastedText.trim() || analyzing}
-              style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 7, height: 36, border: "1px solid var(--violet)", borderRadius: 7, background: "var(--violet)", color: "#fff", fontSize: 13, fontWeight: 600, cursor: "pointer", opacity: !pastedText.trim() || analyzing ? 0.5 : 1 }}
+              disabled={!pastedText.trim() || busy}
+              style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 7, height: 36, border: "1px solid var(--violet)", borderRadius: 7, background: "var(--violet)", color: "#fff", fontSize: 13, fontWeight: 600, cursor: "pointer", opacity: !pastedText.trim() || busy ? 0.5 : 1 }}
             >
               <Sparkles size={14} />
               {analyzing ? "Analyzing transcript…" : "Analyze with AI"}
@@ -243,8 +288,8 @@ export function AddMeetingDialog({ close, saved }: { close: () => void; saved: (
         <label>Notebook visibility<select name="visibility" style={inp}><option value="private">Private</option><option value="workspace">Workspace</option></select></label>
         {error && <p role="alert" className={styles.formError}>{error}</p>}
         <footer className={styles.formActions}>
-          <button type="button" onClick={close} className={styles.secondary} disabled={saving || analyzing}>Cancel</button>
-          <button className={styles.primary} disabled={saving || analyzing}>{saving ? "Saving…" : "Save meeting"}</button>
+          <button type="button" onClick={close} className={styles.secondary} disabled={busy}>Cancel</button>
+          <button className={styles.primary} disabled={busy}>{saving ? "Saving…" : "Save meeting"}</button>
         </footer>
       </form>
     </NotebookDialog>

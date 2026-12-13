@@ -13,7 +13,8 @@ import type { Channel, Filters, NotebookMeeting, View } from "./notebook-data";
 import styles from "./notebook.module.css";
 
 type Panel =
-  | { kind: "add" | "channel" | "assign" }
+  | { kind: "add"; transcript?: boolean }
+  | { kind: "channel" | "assign" }
   | { kind: "recap"; meeting: NotebookMeeting }
   | { kind: "edit"; meeting: NotebookMeeting }
   | { kind: "delete"; meeting: NotebookMeeting }
@@ -195,7 +196,7 @@ export default function Notebook({ initialSearch, addOnOpen, initialShared }: { 
       <Channels channels={channels} choose={choose} view={view} addChannel={() => setPanel({ kind: "channel" })} expanded={channelsOpen} close={() => setChannelsOpen(false)} />
       <div className={styles.main}>
         <NotebookHeader showChannels={() => setChannelsOpen(open => !open)} channelsOpen={channelsOpen} search={showSearch}
-          assistant={toggleAssistant} addMeeting={add} info={info} latest={meetings[0]} />
+          assistant={toggleAssistant} addMeeting={add} uploadTranscript={() => setPanel({ kind: "add", transcript: true })} info={info} latest={meetings[0]} />
         <div className={styles.content} data-assistant={desktopAssistant}>
           <main className={styles.library} aria-label={scope}>
             <div className={styles.libraryTools}>
@@ -266,7 +267,7 @@ export default function Notebook({ initialSearch, addOnOpen, initialShared }: { 
         </div>
       </div>
       {notice && <p className={styles.toast} role="status">{notice}</p>}
-      {panel?.kind === "add" && <AddMeetingDialog close={close} saved={meetingSaved} />}
+      {panel?.kind === "add" && <AddMeetingDialog close={close} saved={meetingSaved} startWithTranscript={panel.transcript} />}
       {panel?.kind === "channel" && <ChannelDialog close={close} create={createChannel} />}
       {panel?.kind === "assign" && <AssignDialog close={close} channels={channels} assign={assignChannel} />}
       {panel?.kind === "recap" && <RecapDialog close={close} meeting={panel.meeting} />}

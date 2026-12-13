@@ -100,11 +100,12 @@ type HeaderProps = {
   search: () => void;
   assistant: () => void;
   addMeeting: () => void;
+  uploadTranscript: () => void;
   info: (title: string, text: string) => void;
   latest?: NotebookMeeting;
 };
 
-export function NotebookHeader({ showChannels, channelsOpen, search, assistant, addMeeting, info, latest }: HeaderProps) {
+export function NotebookHeader({ showChannels, channelsOpen, search, assistant, addMeeting, uploadTranscript, info, latest }: HeaderProps) {
   const capture = useRef<HTMLDetailsElement>(null);
   const captureAction = (action: () => void) => {
     if (capture.current) capture.current.open = false;
@@ -127,7 +128,7 @@ export function NotebookHeader({ showChannels, channelsOpen, search, assistant, 
           <summary className={styles.primary} aria-label="Capture meeting options"><Video size={17} /> <span>Capture</span><ChevronDown size={14} /></summary>
           <div className={styles.captureMenu}>
             <button onClick={() => captureAction(addMeeting)}><Plus size={17} /> Add meeting</button>
-            <button onClick={() => captureAction(() => info("Upload recording", "Audio transcription is planned. Use Add meeting to save notes or a summary from a completed call."))}><Upload size={17} /> Upload recording</button>
+            <button onClick={() => captureAction(uploadTranscript)}><Upload size={17} /> Upload transcript</button>
             <button onClick={() => captureAction(() => info("Live capture", "Live capture and calendar scheduling are planned for integrations."))}><CalendarDays size={17} /> Live capture</button>
           </div>
         </details>

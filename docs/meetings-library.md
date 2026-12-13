@@ -18,6 +18,16 @@ FastAPI and SQLite store the meeting, participants and notebook details in one t
 
 The Capture form covers completed meeting records and summaries. Live recording, calendar scheduling, audio transcription and full transcript playback have separate milestones.
 
+## Transcript file import
+
+### HLD — High-level design
+
+Capture → Upload transcript opens the same transcript editor used for pasted text. Files are read in the browser. Analyze with AI sends the editable text through the existing transcript analysis endpoint.
+
+### LLD — Low-level design
+
+PDF.js extracts selectable PDF text and Mammoth reads Word .docx documents. The editor also accepts TXT, Markdown, CSV, TSV, LOG, SRT, VTT and JSON. The file limit is 10 MB and PDFs can contain up to 150 pages. Image-only PDFs and legacy .doc files need to be converted first. The AI analyzes the first 12,000 characters. Longer imports retain the full locally parsed transcript when saved.
+
 ## Sidebar design
 
 ### HLD — High-level design
